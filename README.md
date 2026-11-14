@@ -21,6 +21,14 @@ Das Dashboard zur **Schulweg-Sicherheit** ist ein webbasiertes, interaktives Vis
 
 ---
 
+## Einblicke
+
+| 3D-isometrische Karte | Bewertung | Statistik-Karte |
+| :---: | :---: | :---: |
+| ![Vorschau der Karte](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-map.png) | ![Vorschau der Bewertung](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-score.png) | ![Vorschau der Statistik](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-metrics.png) |
+
+---
+
 ## Rechtsgrundlage
 
 Im [Steckbrief Tempo 30](https://www.adfc.de/artikel/stvo-novelle-tempo-30) vom ADFC wird erwähnt, wo Tempo 30-Zonen eingerichtet werden können, bei "hochfrequentierten Schulwegen, allgemeinbildenden Schulen, Förderschulen".
