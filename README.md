@@ -16,6 +16,7 @@ Das Dashboard zur **Schulweg-Sicherheit** ist ein webbasiertes, interaktives Vis
 - **3D-Isometrie-Engine:** 2.5D-Darstellung mit interaktiver Kartenrotation und Tiefensortierung von 3D-Gebäudekomplexen.
 - **Präzises Clipping:** Straßennetz-Längen werden exakt auf ein 200×200m Gebiet beschnitten.
 - **Geschwindigkeits-Parsing:** Berücksichtigung von zeitlich eingeschränkten Tempo-30-Straßenabschnitten.
+- **Sicherheits-Score:** Berechnung eines Score-Wertes pro Schule basierend auf der Länge verkehrsberuhigter Straßen.
 - **URL-basiertes Zustandsmanagement:** Direktes Verlinken und Teilen von spezifischen Schul-Analysen möglich.
 - **Zero-Dependency:** Reines HTML, Vanilla JavaScript und CSS.
 
@@ -29,13 +30,15 @@ Das Dashboard zur **Schulweg-Sicherheit** ist ein webbasiertes, interaktives Vis
 
 ---
 
-## Rechtsgrundlage
+## Rechtslage
 
-Im [Steckbrief Tempo 30](https://www.adfc.de/artikel/stvo-novelle-tempo-30) vom ADFC wird erwähnt, wo Tempo 30-Zonen eingerichtet werden können, bei "hochfrequentierten Schulwegen, allgemeinbildenden Schulen, Förderschulen".
+Die Anordnung von Geschwindigkeitsbegrenzungen im Umfeld von Schulen unterliegt in Deutschland strengen rechtlichen Vorgaben. Maßgeblich ist [§ 45 Abs. 9 StVO (Straßenverkehrs-Ordnung)](https://www.gesetze-im-internet.de/stvo_2013/__45.html). Geschwindigkeitsbeschränkungen von 30 km/h dürfen angeordnet werden u.a. vor hochfrequentierten Schulwegen, allgemeinbildenden Schulen und Förderschulen.
 
 Berlin hat 2025 einige [Tempo 30 auf vielen Hauptstraßen aufgehoben](https://www.berlin.de/aktuelles/9725326-958090-tempo-30-koennte-auf-vielen-hauptstrasse.html) die vorher wegen Luftreinhaltegründen eingerichtet worden waren.
 
 Zur Auszeichnung wird [Zeichen 274 StVO](https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017#Geschwindigkeitsbeschr%C3%A4nkungen_und_%C3%9Cberholverbote) verwendet.
+
+---
 
 ## Daten finden
 
