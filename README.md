@@ -20,15 +20,11 @@ Das Dashboard zur **Schulweg-Sicherheit** ist ein webbasiertes, interaktives Vis
 - **URL-basiertes Zustandsmanagement:** Direktes Verlinken und Teilen von spezifischen Schul-Analysen möglich.
 - **Zero-Dependency:** Reines HTML, Vanilla JavaScript und CSS.
 
----
-
 ## Einblicke
 
 | 3D-isometrische Karte | Bewertung | Statistik-Karte |
 | :---: | :---: | :---: |
 | ![Vorschau der Karte](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-map.png) | ![Vorschau der Bewertung](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-score.png) | ![Vorschau der Statistik](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-metrics.png) |
-
----
 
 ## Rechtslage
 
@@ -38,9 +34,9 @@ Berlin hat 2025 einige [Tempo 30 auf vielen Hauptstraßen aufgehoben](https://ww
 
 Zur Auszeichnung wird [Zeichen 274 StVO](https://de.wikipedia.org/wiki/Bildtafel_der_Verkehrszeichen_in_der_Bundesrepublik_Deutschland_seit_2017#Geschwindigkeitsbeschr%C3%A4nkungen_und_%C3%9Cberholverbote) verwendet.
 
----
+## Datenquellen
 
-## Daten finden
+Dieses Projekt kombiniert offene Geodaten Berlins mit der OpenStreetMap-Community.
 
 ### Liste aller Schulen in Berlin
 
@@ -51,11 +47,42 @@ Zur Auszeichnung wird [Zeichen 274 StVO](https://de.wikipedia.org/wiki/Bildtafel
   * Titel
   * Schul-Nummer
   * Adresse
-* Liste auf dem Geoportal
-* Liste auf OSM
-  * Mit Overpass API kann man mit der Kategorie `amenity=school` und `entrance=main` (Haupteingang) oder `entrance=yes` die genauen Eingänge an den Grundstücksgrenzen filtern.
-* Liste der Filialen ?
-* Umrisse der Schulgelände
+* Liste auf dem Geoportal bzw. Open Data Portal [Schulen - WFS](https://daten.berlin.de/datensaetze/schulen-wfs-ebc64e18)
+  * Schuljahr 2026/27
+  * Bezirk (Mitte, Friedrichshain-Kreuzberg, ...)
+  * Schulart (Grundschule, Berufsschule, ...)
+  * Titel
+  * Schul-Nummer
+  * Adresse
+  * Geoposition als Punkt
+* Liste auf Open Street Map welche mittels der Overpass API abgerufen werden kann. `building=school`
+  * Bezirk (Mitte, Friedrichshain-Kreuzberg, ...)
+  * teilweise Titel
+  * selten Schul-Nummer
+  * Adresse
+  * Geoposition als Punkt oder Gebäude-Umriss
+
+Die Daten auf **Open Street Map** können nicht zuverlässig einer Schule zugeordet werden. Auch ist nicht sichergestellt, dass alle Schulen enthalten sind.
+
+Die sinnvollste Datenquelle scheint der **Geodatensatz von Berlin** zu sein. Er ist sowohl als Open Data verfügbar und enthält alle notwendigen Informationen zu jeder Schule. Das Projekt startete am 11. August 2026 und der erste Schultag war der 24. August. Die Daten wurden allerdings erst am 23. September aktualisert. Das war viel zu spät für eine zuverlässige Datenquelle.
+
+Das **Schulverzeichnis** enthält annähernd die gleiche Datentiefe, hatte zum Projektstart das aktuelle Schuljahr bereits online (das Schuljahr beginnt offiziell immer am 1. August). Das Schulverzeichnis kann keine Daten exportieren und es fehlen Geodaten. Jede Detailseite einer Schule enthält einen Link zu einer Kartenansicht, von der man die Geoposition als Punkt ableiten kann. Leider wurde mein Script nach wenigen automatisierten Abrufen geblockt. Der händische Abruf der über 400 Adressen hat sich über mehrere Tage verteilt - wobei die Karte nach einer Zeit keine Geodaten mehr geliefert hatte und Google Maps zum geokodieren verwendet wurde.
+
+Was keine der drei Datenquell kannte waren **Filialen**. OSM hat einige verzeichnet, diese kann man aber nicht zuverlässig Schulen zuordnen.
+
+### Schulgebäude
+
+Da meine Scripte von den Berliner Servern zuverlässig geblock wurden, habe ich alle folgenden Daten aus der OSM gezogen.
+
+Ausgehend von den Punktdaten der Schulen wurden über OSM alle Schulgebäude in einem 200x200 Meter Quadranten abgerufen. Das ist etwas unsauber, aber führte fast bei jeder Schule zu Ergebnissen. Die meisten Schulen enthielten Gebäudeumringe, einige nur Punktkoordinaten. Einige Schulen wurden in OSM nicht gefunden und werden entsprechend in der Auswertung nicht angezeigt (leere Karte).
+
+### Schulgelände
+
+Nach dem eben beschriebenen Verfahren wurden die Schulgelände von OSM abgefragt. Punkte werden ignoriert und nur Flächen in die Datenbasis übernommen. Die Flächen sind teilweise unsauber gestaltet. So können zu einer Schule das Schulgelände aus mehreren Polygonen bestehen. Es gibt aber auch Doppel-Schulstandorte mit sich berührenden Polygonen - diese sehen vergleichbar aus. Somit können auch nur alle Schulgelände-Polygone im 200x200 Meter Quadrant angezeigt werden.
+
+### Straßennetz
+
+Das Straßennetz für ganz Berlin wurde von der OSM herunter geladen und anschließend für jeden Schulpunkt im 200x200 Meter Quadrant beschnitten. Zur Typisierung von Straßen gibt es im OSM-Wiki eine eigene Seite. Besonders bei "kleinen" Straßen gibt es unterschiedliche Arten diese auszuzeichnen. Wege, Einfahrten, Parkplätze, Pfade sehen für mich kaum unterscheidbar aus. Vermutlich gibt es hier Probleme bei der korrekten Interpretation.
 
 ### Tempobeschränkungen
 
@@ -68,20 +95,28 @@ Eine Erklärung zu den [Tempobeschränkungen](https://www.berlin.de/sen/uvk/mobi
   * Wochentag ("Montag bis Freitag", ...)
   * Grund ("angeordnete Verkehrseinschränkung", "Schulwegsicherung", ...)
   * Gültigkeit ("Zeitangabe", ...)
-* Karte auf OSM
+  * https://daten.berlin.de/datensaetze/tempolimits-wms-e7b13688
+* Straßen über OSM
 
-### Straßenklassifizierung
+Da ich bis zu diesem Zeitpunkt das gesamte Straßennetz von OSM heruntergeladen habe, bin ich bei der zeitlichen Geschwindigkeitsbeschränkung auch bei OSM geblieben. Es musste nur ein zusätzliches Attribut augewertet werden.
 
-Die Straßenklassifizierung erfolgt gemäß StEP (Stadtentwicklungsplan Verkehr). Hier können Hauptverkehrsstraßen erkannt werden.
+OSM enthält nicht das Attribut "Grund". Und die Daten aus OSM sind bei der Angabe von Geschwindigkeiten teilweise unsauber. Aber auch die Daten zum Tempolimit aus Berlin enthalten Fehler bei ersten Stichproben.
 
-* [Karte Detailnetz Berlin im Geoportal Berlin](https://gdi.berlin.de/viewer/main/?LAYERS=[{%22id%22:%22hintergrund_default_grau%22},{%22id%22:%22detailnetz:c_strassenabschnitte%22},{%22id%22:%22detailnetz:b_bauwerke%22},{%22id%22:%22detailnetz:a_verbindungspunkte%22}])
-  * Straßenabschnitt
-  * Straßenname
-  * StEP Klasse (I, II, III, IV, ...)
-* Die Open Street Map hat eine Infoseite für die [Attribuierung von Straßen in Deutschland
-](https://wiki.openstreetmap.org/wiki/Attribuierung_von_Stra%C3%9Fen_in_Deutschland)
+## Lokale Entwicklung
 
-## Daten herunterladen
+Keine komplexen Build-Schritte erforderlich! Da das Projekt auf HTML mit Vanilla JavaScript aufbaut, kannst du es direkt mit einem beliebigen lokalen Webserver starten:
+
+```bash
+# Mit Python3
+python3 -m http.server 8080
+
+# Oder mit Node npx
+npx serve .
+```
+
+Öffne anschließend `http://localhost:8080` in deinem Browser.
+
+### Daten herunterladen
 
 Ich habe ein paar Skripte vorbereitet. Einfach in einer Bash folgende Befehle eingeben:
 
@@ -103,10 +138,22 @@ node fetch-alkis-flurstueck.js
 
 Die Daten werden im Ordner `data` abgelegt. Um eine schnelle Vorschau der .geojson-Dateien zu bekommen kann man den Online-Dienst [geojson.io](https://geojson.io/) nutzen.
 
-Mist. Das erste Script holt die aktuelle Liste aller Schulen von der Webseite berlin.de. Beim übersetzen der Adresse zu einem Punkt auf der Karte (über die offiziellen Wege) wird die Verarbeitung blockiert. Die IP-Adresse wird für Tage gesperrt. Daher wird aktuell immer der Fernsehturm als Punkt für jede Schule genommen.
+### Eigene Karten für andere Städte erstellen
 
-### foo bar
+Aktuell sind bei den OSM-Abfragen "Berlin" fest verankert. ToDo für mich: das ändern.
 
-https://daten.berlin.de/datensaetze/tempolimits-wms-e7b13688
+## Was fehlt noch?
 
-https://daten.berlin.de/datensaetze/schulen-wfs-ebc64e18
+Wichtige Sicherheitsfaktoren wie Ampeln, Zebrastreifen, Mittelinseln, bauliche Straßeneinengung, baulich getrennte Radwege, Poller und Fanggitter werden nicht berücksichtigt. Daten zur Verkehrszählung gibt es nur an wenigen Stellen in der Stadt. Es gibt noch Daten zur Unfallstatistik (aber verzehrt das nicht den Blick bei "nur" gefährlichen Situationen?). Die offiziellen Schulwegpläne haben ebenfalls viele Daten gesammelt - und mit den Schüler:innen validiert. In der dunklen Jahreszeit ist die Wegbeleuchtung eine mögliche Datenquelle. Verkehrsberuhigte Straßen ohne Bürgersteig fühlen sich gefährlicher an.
+
+Die Datenqualität ist nicht 100%ig gut. Sowohl die behördlichen Daten (verkehrsberuhigte Straßen) als auch die Community Daten haben bei Stichproben Fehler gezeigt.
+
+## Safety-Score
+
+Der Algorithmus bewertet das Verhältnis von verkehrsberuhigten Straßen (≤ 30 km/h) zur Gesamtlänge des Straßennetzes im unmittelbaren 200x200 Meter-Quadrant der Grundschule. Zeitlich geschwindigkeitsbeschränkte Straßenabschnitte werden unterschiedlich dazu addiert. Da Schulen in Berlin von 6 bis 18 Uhr Betreuung anbieten, werden 30 km/h Geschwindigkeiten in diesem Zeitraum (mindestens Montag bis Freitag) voll angerechnet. Straßen, die nur morgens (6 bis 8 Uhr) oder Nachmittags (13:30 bis 18 Uhr) eine geringere Geschwindigkeit anbieten werden zu 50% einberechnet.
+
+## Lizenzen
+
+Der Quelltext der Webseite steht unter MIT-Lizenz. Die Bilder der Schulen stammen aus dem Schulverzeichnis von Berlin. Die Daten von Berlin und der OSM sind Open Data. Entsprechende Lizenzen sind in der Visualisierung ersichtlich (OSM möchte die Angabe in der Nähe ihrer Anzeige).
+
+Typische Lizenzen für die Anzeige von Karten werden nicht benötigt, da die Karte ohne weitere Bibliotheken angezeigt wird.
