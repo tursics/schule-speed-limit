@@ -152,6 +152,19 @@ Die Datenqualität ist nicht 100%ig gut. Sowohl die behördlichen Daten (verkehr
 
 Der Algorithmus bewertet das Verhältnis von verkehrsberuhigten Straßen (≤ 30 km/h) zur Gesamtlänge des Straßennetzes im unmittelbaren 200x200 Meter-Quadrant der Grundschule. Zeitlich geschwindigkeitsbeschränkte Straßenabschnitte werden unterschiedlich dazu addiert. Da Schulen in Berlin von 6 bis 18 Uhr Betreuung anbieten, werden 30 km/h Geschwindigkeiten in diesem Zeitraum (mindestens Montag bis Freitag) voll angerechnet. Straßen, die nur morgens (6 bis 8 Uhr) oder Nachmittags (13:30 bis 18 Uhr) eine geringere Geschwindigkeit anbieten werden zu 50% einberechnet.
 
+## Einsatz von KI
+
+Na klar wurde hier mit KI gearbeitet. Das Standardmodell von Google, Gemini wurde verwendet. Ich wollte "alle meine Erkenntnisse zu jeder Schule optisch sehr gut zusammenfassen. Also Schule, Typ, Karte, Straßensituation, Kennzahlen. All sowas. Nicht langweilig. Modern. Wie wäre es mit einer gekippten 3D-Karte mit dem Schulgebäude oder Schulhof als exonierte (erhobene) Fläche".
+
+| Bild | Beschreibung |
+| :---: | :--- |
+| ![Vorschau vom KI-Vorschlag](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-ai-simple.png) | Das Ergebnis war typischer KI-Output: bunt, überrachendes und ein Hintergrund der niemals bei einer Datenvisualierung verwendet werden kann. Aber die Spielkarte in der Mitte hat mich abgeholt. |
+| ![Vorschau vom KI-Vergleich](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-ai-compare.png) | Ein Vergleich von 2 Schulen sah uninspirierend aus. Auf der rechten Seite wurde eine Spalte hinzugefügt - in einer Darstellung, die eh schwer zu verstehen ist. |
+| ![Vorschau vom KI-Spiel](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-ai-game.png) | Ein spielerischer Vergleich von 2 Schulen sieht schon besser aus. Aber hier kann ich keine Kennzahlen bzw. Informationen anzeigen. |
+| ![Vorschau vom KI-Dashboard](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-ai-dashboard.png) | Mit dem Dashboard kam ein Vorschlag für die Auswahl von Schulen und erste Auswertungen. Aber es gibt hier jede Menge Quatsch-Auswerungen. Live-Daten von Straßen? Oh jeee. |
+| ![Vorschau vom KI-Resultat](https://raw.githubusercontent.com/tursics/schule-speed-limit/refs/heads/main/docs/preview-ai-result.png) | Das ist die Umsetzung der KI als HTML-Datei. Optisch ist nicht viel übrig geblieben von den bunten Vorschlägen. |
+
+
 ## Lizenzen
 
 Der Quelltext der Webseite steht unter MIT-Lizenz. Die Bilder der Schulen stammen aus dem Schulverzeichnis von Berlin. Die Daten von Berlin und der OSM sind Open Data. Entsprechende Lizenzen sind in der Visualisierung ersichtlich (OSM möchte die Angabe in der Nähe ihrer Anzeige).
