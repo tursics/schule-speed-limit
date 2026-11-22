@@ -121,6 +121,7 @@ npx serve .
 Ich habe ein paar Skripte vorbereitet. Einfach in einer Bash folgende Befehle eingeben:
 
 ```
+node script/fetch-berlin-schools.js
 node script/fetch-bln-schools.js
 
 node script/fetch-osm-grounds.js

@@ -255,7 +255,7 @@ async function downloadBerlinData() {
         }
 
         const filePath = path.join(dir, 'bln-schools.geojson');
-        fs.writeFileSync(filePath, JSON.stringify(geojson, null, 2));
+        fs.writeFileSync(filePath, JSON.stringify(geojson, null, 2), 'utf8');
 
         console.log(`Done: ${linkList.length} school objects saved in '${filePath}'.`);
     } catch (error) {
