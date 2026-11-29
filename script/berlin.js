@@ -77,10 +77,31 @@ function findFeature(feature, featureList) {
     return -1;
 }
 
+function isPrimarySchool(feature) {
+    if (feature) {
+        const type = String(feature.properties.type).toLowerCase();
+
+        return type.includes('grundschule');
+    }
+
+    return false;
+}
+
 function mergeSchoolItems(primarySchool, additionalSchool) {
+    const hitPrimary = isPrimarySchool(primarySchool);
+    const hitAdditional = isPrimarySchool(additionalSchool);
+
+    if (!hitPrimary && !hitAdditional) {
+        return null;
+    }
+
     if (primarySchool && additionalSchool) {
         primarySchool.properties.image = additionalSchool.properties.image || '';
         primarySchool.properties.additions = additionalSchool.properties.additions || '';
+
+        if (hitAdditional && additionalSchool.properties.type) {
+            primarySchool.properties.type = additionalSchool.properties.type;
+        }
 
         return primarySchool;
     }
@@ -91,10 +112,8 @@ function mergeSchoolItems(primarySchool, additionalSchool) {
     }
 
     if (additionalSchool) {
-        const title = String(additionalSchool.properties.title).trim().toLowerCase();
-        if (title.includes('grundschule')) {
+        if (hitAdditional) {
             console.warn(`Inconsistency detected: School ${additionalSchool.properties.ref} "${additionalSchool.properties.title}" is only available in additional source.`);
-            return null;
         }
 
         return null;

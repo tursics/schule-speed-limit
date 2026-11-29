@@ -70,7 +70,7 @@ Das **Schulverzeichnis** enthält annähernd die gleiche Datentiefe, hatte zum P
 
 Was keine der drei Datenquell kannte waren **Filialen**. OSM hat einige verzeichnet, diese kann man aber nicht zuverlässig Schulen zuordnen.
 
-Edit: Im November wurden die Scripte für die Datenabfrage angepasst. Es werden erst alle Grundschulen aus den **Geodaten** genommen. Diese Schuldaten werden um **Bild-Link** und **Hinweistexte** aus dem **Schulverzeichnis** ergänzt.
+Edit: Im November wurden die Scripte für die Datenabfrage angepasst. Es werden erst alle Grundschulen aus den **Geodaten** genommen. Diese Schuldaten werden um **Bild-Link** und **Hinweistexte** aus dem **Schulverzeichnis** ergänzt. Auch können die privaten Grundschulen und Schulen mit Grundschulanteilen (Gemeinschaftsschulen, eingige Gymnasien) im Schulverzeichnis besser erkannt werden.
 
 ### Schulgebäude
 
@@ -140,7 +140,7 @@ node script/generate-school-cards.js # create dist/schools_cards_db.json
 node fetch-alkis-flurstueck.js
 ```
 
-Die Daten werden im Ordner `data` abgelegt. Jede Datenquelle wird in ein GeoJSON umgewandelt. Um eine schnelle Vorschau der .geojson-Dateien zu bekommen kann man den Online-Dienst [geojson.io](https://geojson.io/) nutzen. So soll sichergestellt werden, dass dieses Projekt auch außerhalb von Berlin funktionieren kann.
+Die Daten werden im Ordner `data` abgelegt. Jede Datenquelle wird in ein GeoJSON umgewandelt. Um eine schnelle Vorschau der .geojson-Dateien zu bekommen kann man den Online-Dienst [geojson.io](https://geojson.io/) nutzen, für Vergleiche [geosuite.app](https://geosuite.app/). So soll sichergestellt werden, dass dieses Projekt auch außerhalb von Berlin funktionieren kann.
 
 ### Eigene Karten für andere Städte erstellen
 

@@ -54,13 +54,6 @@ function getPoint(geometry) {
     return null;
 }
 
-function isPrimarySchool(properties) {
-    const kind = String(properties.schulart).toLowerCase();
-    const type = String(properties.schultyp).toLowerCase();
-
-    return kind.includes('grundschule') || type.includes('grundschule');
-}
-
 async function buildBerlinWfsDataset() {
     const data = await downloadWFSData(WFS_CONFIG.URL, WFS_CONFIG.feature);
     const schoolFeatures = Array.isArray(data?.features) ? data.features : [];
@@ -69,10 +62,6 @@ async function buildBerlinWfsDataset() {
     for (let f = 0; f < schoolFeatures.length; ++f) {
         const feat = schoolFeatures[f];
         const properties = feat?.properties ?? {};
-
-        if (!isPrimarySchool(properties)) {
-            continue;
-        }
 
         const geometry = feat?.geometry ?? null;
         const location = getPoint(geometry);
