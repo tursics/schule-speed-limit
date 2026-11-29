@@ -1,4 +1,4 @@
-# 🚗⏱️ Analysiere die Schulwegsicherheit deiner Grundschule
+# Analysiere die Schulwegsicherheit deiner Grundschule
 
 Interaktives Dashboard zur Analyse der Höchstgeschwindigkeit auf dem Schulweg an Berliner Grundschulen.
 
@@ -70,6 +70,8 @@ Das **Schulverzeichnis** enthält annähernd die gleiche Datentiefe, hatte zum P
 
 Was keine der drei Datenquell kannte waren **Filialen**. OSM hat einige verzeichnet, diese kann man aber nicht zuverlässig Schulen zuordnen.
 
+Edit: Im November wurden die Scripte für die Datenabfrage angepasst. Es werden erst alle Grundschulen aus den **Geodaten** genommen. Diese Schuldaten werden um **Bild-Link** und **Hinweistexte** aus dem **Schulverzeichnis** ergänzt.
+
 ### Schulgebäude
 
 Da meine Scripte von den Berliner Servern zuverlässig geblock wurden, habe ich alle folgenden Daten aus der OSM gezogen.
@@ -121,8 +123,9 @@ npx serve .
 Ich habe ein paar Skripte vorbereitet. Einfach in einer Bash folgende Befehle eingeben:
 
 ```
-node script/fetch-berlin-schools.js
-node script/fetch-bln-schools.js
+node script/berlin.js
+# calls node script/fetch-berlin-schools-geo.js
+# calls node script/fetch-berlin-schools-scrape.js
 
 node script/fetch-osm-grounds.js
 node script/fetch-osm-buildings.js
@@ -137,7 +140,7 @@ node script/generate-school-cards.js # create dist/schools_cards_db.json
 node fetch-alkis-flurstueck.js
 ```
 
-Die Daten werden im Ordner `data` abgelegt. Um eine schnelle Vorschau der .geojson-Dateien zu bekommen kann man den Online-Dienst [geojson.io](https://geojson.io/) nutzen.
+Die Daten werden im Ordner `data` abgelegt. Jede Datenquelle wird in ein GeoJSON umgewandelt. Um eine schnelle Vorschau der .geojson-Dateien zu bekommen kann man den Online-Dienst [geojson.io](https://geojson.io/) nutzen. So soll sichergestellt werden, dass dieses Projekt auch außerhalb von Berlin funktionieren kann.
 
 ### Eigene Karten für andere Städte erstellen
 

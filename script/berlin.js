@@ -1,0 +1,164 @@
+const fs = require('node:fs/promises');
+const syncFs = require('node:fs');
+const path = require('node:path');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+
+const execFileAsync = promisify(execFile);
+
+const CONFIG = {
+    scriptMunicipalityGeo: path.resolve('./script/fetch-berlin-schools-geo.js'),
+    scriptMunicipalityScrape: path.resolve('./script/fetch-berlin-schools-scrape.js'),
+
+    dataMunicipalitySchooolsGeo: path.resolve('./data/berlin/berlin-geo-schools.geojson'),
+    dataMunicipalitySchooolsScrape: path.resolve('./data/berlin/berlin-school-register.geojson'),
+
+    destinationSchools: path.resolve('./data/berlin/berlin-schools.geojson'),
+};
+
+async function runScript(scriptPath, outputFilePath) {
+    if (syncFs.existsSync(outputFilePath)) {
+        console.log(`Skipping script: ${scriptPath}`);
+        return;
+    }
+
+    console.log(`Running script: ${scriptPath}`);
+
+    const { stdout, stderr } = await execFileAsync(process.execPath, [scriptPath], {
+        cwd: process.cwd(),
+        env: process.env,
+        stdout: 'pipe',
+        stderr: 'pipe',
+        stdio: 'pipe',
+        process: 'inherit',
+    });
+
+    if (stdout && stdout.trim()) {
+        console.log(stdout.trim());
+    }
+    if (stderr && stderr.trim()) {
+        console.error(stderr.trim());
+    }
+}
+
+async function readJsonFile(filePath) {
+    const raw = await fs.readFile(filePath, 'utf8');
+    return JSON.parse(raw);
+}
+
+function getCenter(feature) {
+    if (feature.geometry && (feature.geometry.type === 'Point') && (Array.isArray(feature.geometry.coordinates))) {
+        return [
+            Number(feature.geometry.coordinates[0]),
+            Number(feature.geometry.coordinates[1])
+        ];
+    }
+
+    console.error(`Feature with ref ${feature.properties.ref} does not have a valid Point geometry.`);
+    return null;
+}
+
+function findFeature(feature, featureList) {
+    const featureCenter = getCenter(feature);
+    const featureRef = feature.properties.ref;
+
+    for (let f = 0; f < featureList.length; ++f) {
+        const item = featureList[f];
+        if (item.primary) {
+            const itemCenter = getCenter(item.primary);
+            const itemRef = item.primary.properties.ref;
+
+            if (featureRef === itemRef) {
+                return f;
+            }
+        }
+    }
+
+    return -1;
+}
+
+function mergeSchoolItems(primarySchool, additionalSchool) {
+    if (primarySchool && additionalSchool) {
+        primarySchool.properties.image = additionalSchool.properties.image || '';
+        primarySchool.properties.additions = additionalSchool.properties.additions || '';
+
+        return primarySchool;
+    }
+
+    if (primarySchool) {
+        console.warn(`School: ${primarySchool.properties.title} is only available in primary source.`);
+        return primarySchool;
+    }
+
+    if (additionalSchool) {
+        const title = String(additionalSchool.properties.title).trim().toLowerCase();
+        if (title.includes('grundschule')) {
+            console.warn(`Inconsistency detected: School ${additionalSchool.properties.ref} "${additionalSchool.properties.title}" is only available in additional source.`);
+            return null;
+        }
+
+        return null;
+    }
+
+    console.error('No valid school data available to merge.');
+    return null;
+}
+
+function mergeDatasets(primaryData, additionalData) {
+    const primarySchools = primaryData.features;
+    const additionalSchools = additionalData.features;
+
+    const merged = [];
+
+    for (const feature of primarySchools) {
+        merged.push({
+            primary: feature,
+            additional: null,
+        });
+    }
+
+    for (const feature of additionalSchools) {
+        const matchIdx = findFeature(feature, merged);
+        if (matchIdx >= 0) {
+            merged[matchIdx].additional = feature;
+        } else {
+            merged.push({
+                primary: null,
+                additional: feature,
+            });
+        }
+    }
+
+    const schools = merged.map((item) => mergeSchoolItems(item.primary, item.additional));
+
+    return schools.filter((s) => s);
+}
+
+async function main() {
+    console.log('');
+
+    await runScript(CONFIG.scriptMunicipalityGeo, CONFIG.dataMunicipalitySchooolsGeo);
+    await runScript(CONFIG.scriptMunicipalityScrape, CONFIG.dataMunicipalitySchooolsScrape);
+
+    const [geoData, scrapeData] = await Promise.all([
+        readJsonFile(CONFIG.dataMunicipalitySchooolsGeo),
+        readJsonFile(CONFIG.dataMunicipalitySchooolsScrape),
+    ]);
+
+    const features = mergeDatasets(geoData, scrapeData);
+    const geojson = {
+        type: 'FeatureCollection',
+        name: 'Berlin_Schools',
+        features: features
+    };
+
+    await fs.mkdir(path.dirname(CONFIG.destinationSchools), { recursive: true });
+    await fs.writeFile(CONFIG.destinationSchools, JSON.stringify(geojson, null, 2), 'utf8');
+
+    console.log(`Done: ${geojson.features.length} school objects saved in '${CONFIG.destinationSchools}'.`);
+}
+
+main().catch((err) => {
+    console.error('Fetch failed:', err.message);
+    process.exitCode = 1;
+});

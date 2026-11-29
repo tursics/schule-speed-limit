@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const readline = require('readline');
 
 const BASE_URL = 'https://www.bildung.berlin.de/Schulverzeichnis/';
 const USER_AGENT = 'SchoolSpeedLimitBot/1.1 (thomas@tursics.de)';
@@ -224,8 +225,10 @@ async function downloadBerlinData() {
 
         let features = [];
         for (var i = 0; i < linkList.length; ++ i) {
-            process.stdout.clearLine();
-            process.stdout.cursorTo(0);
+//            process.stdout.clearLine();
+//            process.stdout.cursorTo(0);
+            readline.clearLine(process.stdout, 0);
+            readline.cursorTo(process.stdout, 0);
             process.stdout.write(`Fetch school ${i + 1} of ${linkList.length}`);
 
             const link = linkList[i];
@@ -249,12 +252,12 @@ async function downloadBerlinData() {
             features: features
         };
 
-        const dir = './data';
+        const dir = './data/berlin';
         if (!fs.existsSync(dir)) {
             fs.mkdirSync(dir, { recursive: true });
         }
 
-        const filePath = path.join(dir, 'bln-schools.geojson');
+        const filePath = path.join(dir, 'berlin-school-register.geojson');
         fs.writeFileSync(filePath, JSON.stringify(geojson, null, 2), 'utf8');
 
         console.log(`Done: ${linkList.length} school objects saved in '${filePath}'.`);
