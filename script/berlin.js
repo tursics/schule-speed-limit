@@ -87,7 +87,7 @@ function isPrimarySchool(feature) {
     return false;
 }
 
-function mergeSchoolItems(primarySchool, additionalSchool) {
+function mergeSchoolItem(primarySchool, additionalSchool) {
     const hitPrimary = isPrimarySchool(primarySchool);
     const hitAdditional = isPrimarySchool(additionalSchool);
 
@@ -106,11 +106,6 @@ function mergeSchoolItems(primarySchool, additionalSchool) {
         return primarySchool;
     }
 
-    if (primarySchool) {
-        console.warn(`School: ${primarySchool.properties.title} is only available in primary source.`);
-        return primarySchool;
-    }
-
     if (additionalSchool) {
         if (hitAdditional) {
             console.warn(`Inconsistency detected: School ${additionalSchool.properties.ref} "${additionalSchool.properties.title}" is only available in additional source.`);
@@ -123,6 +118,25 @@ function mergeSchoolItems(primarySchool, additionalSchool) {
     return null;
 }
 
+function mergeSchoolItems(primarySchool, additionalSchools) {
+    const hitPrimary = isPrimarySchool(primarySchool);
+
+    if (additionalSchools.length === 0) {
+        if (hitPrimary) {
+            console.warn(`School: ${primarySchool.properties.title} is only available in primary source.`);
+            return primarySchool;
+        }
+        return null;
+    } else {
+        let primaryAdditional = additionalSchools.find((additionalSchool) => isPrimarySchool(additionalSchool));
+        primaryAdditional = primaryAdditional || additionalSchools[0];
+
+        return mergeSchoolItem(primarySchool, primaryAdditional);
+    }
+
+    return null;
+}
+
 function mergeDatasets(primaryData, additionalData) {
     const primarySchools = primaryData.features;
     const additionalSchools = additionalData.features;
@@ -132,23 +146,23 @@ function mergeDatasets(primaryData, additionalData) {
     for (const feature of primarySchools) {
         merged.push({
             primary: feature,
-            additional: null,
+            additionals: [],
         });
     }
 
     for (const feature of additionalSchools) {
         const matchIdx = findFeature(feature, merged);
         if (matchIdx >= 0) {
-            merged[matchIdx].additional = feature;
+            merged[matchIdx].additionals.push(feature);
         } else {
             merged.push({
                 primary: null,
-                additional: feature,
+                additionals: [feature],
             });
         }
     }
 
-    const schools = merged.map((item) => mergeSchoolItems(item.primary, item.additional));
+    const schools = merged.map((item) => mergeSchoolItems(item.primary, item.additionals));
 
     return schools.filter((s) => s);
 }
