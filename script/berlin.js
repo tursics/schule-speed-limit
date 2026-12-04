@@ -7,11 +7,19 @@ const { promisify } = require('node:util');
 const execFileAsync = promisify(execFile);
 
 const CONFIG = {
+    municipality: 'Berlin',
+
     scriptMunicipalityGeo: path.resolve('./script/fetch-berlin-schools-geo.js'),
     scriptMunicipalityScrape: path.resolve('./script/fetch-berlin-schools-scrape.js'),
+    scriptOSMGrounds: path.resolve('./script/fetch-osm-grounds.js'),
+    scriptOSMBuildings: path.resolve('./script/fetch-osm-buildings.js'),
+    scriptOSMSpeedLimits: path.resolve('./script/fetch-osm-speedlimits.js'),
 
     dataMunicipalitySchooolsGeo: path.resolve('./data/berlin/berlin-geo-schools.geojson'),
     dataMunicipalitySchooolsScrape: path.resolve('./data/berlin/berlin-school-register.geojson'),
+    dataOSMGrounds: path.resolve('./data/berlin/berlin-osm-grounds.geojson'),
+    dataOSMBuildings: path.resolve('./data/berlin/berlin-osm-buildings.geojson'),
+    dataOSMSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
 
     destinationSchools: path.resolve('./data/berlin/berlin-schools.geojson'),
 };
@@ -24,13 +32,14 @@ async function runScript(scriptPath, outputFilePath) {
 
     console.log(`Running script: ${scriptPath}`);
 
-    const { stdout, stderr } = await execFileAsync(process.execPath, [scriptPath], {
+    const { stdout, stderr } = await execFileAsync(process.execPath, [scriptPath, CONFIG.municipality], {
         cwd: process.cwd(),
         env: process.env,
         stdout: 'pipe',
         stderr: 'pipe',
         stdio: 'pipe',
         process: 'inherit',
+        maxBuffer: 10 * 1024 * 1024, // 10 MB
     });
 
     if (stdout && stdout.trim()) {
@@ -172,6 +181,9 @@ async function main() {
 
     await runScript(CONFIG.scriptMunicipalityGeo, CONFIG.dataMunicipalitySchooolsGeo);
     await runScript(CONFIG.scriptMunicipalityScrape, CONFIG.dataMunicipalitySchooolsScrape);
+    await runScript(CONFIG.scriptOSMGrounds, CONFIG.dataOSMGrounds);
+    await runScript(CONFIG.scriptOSMBuildings, CONFIG.dataOSMBuildings);
+    await runScript(CONFIG.scriptOSMSpeedLimits, CONFIG.dataOSMSpeedLimits);
 
     const [geoData, scrapeData] = await Promise.all([
         readJsonFile(CONFIG.dataMunicipalitySchooolsGeo),

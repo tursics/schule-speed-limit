@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const readline = require('readline');
 
 const LIMIT_RANGE_ALL = 'ALL';             // 06:00 - 18:00
 const LIMIT_RANGE_MORNING = 'MORNING';     // 06:00 - 08:00
@@ -7,14 +8,14 @@ const LIMIT_RANGE_AFTERNOON = 'AFTERNOON'; // 13:30 - 18:00
 const LIMIT_RANGE_PARTLY = 'PARTLY';       // 08:00 - 16:00
 const LIMIT_RANGE_POOR = 'POOR';           // >06:00 - <18:00
 
-const query = `
-[out:json][timeout:120];
-area["name"="Berlin"]["admin_level"="4"]->.berlin;
-(
-  way["highway"~"primary|secondary|tertiary|residential|living_street|unclassified|service"](area.berlin);
-);
-out geom;
-`;
+function parseArguments() {
+    const args = process.argv.slice(2);
+    if (args.length < 1) {
+        return 'Berlin';
+    }
+
+    return args[0];
+}
 
 function parseConditionalSpeed(conditionalTag) {
     if (conditionalTag) {
@@ -150,7 +151,18 @@ function parseMaxspeed(tags) {
 }
 
 async function downloadOverpassData() {
-    console.log('Download road network and speed limit data from OpenStreetMap...');
+    const municipality = parseArguments();
+    const fileSaveMunicipality = municipality.replace(/\s+/g, '_').toLowerCase();
+    const query = `
+        [out:json][timeout:120];
+        area["name"="${municipality}"]["admin_level"="4"]->.searchArea;
+        (
+        way["highway"~"primary|secondary|tertiary|residential|living_street|unclassified|service"](area.searchArea);
+        );
+        out geom;
+    `;
+
+    console.log(`Download road network and speed limit data from OpenStreetMap for ${municipality}...`);
 
     const bodyParams = new URLSearchParams();
     bodyParams.append('data', query);
@@ -174,8 +186,10 @@ async function downloadOverpassData() {
         const features = data.elements
         .filter(element => (element.type === 'way') && element.geometry && (element.geometry.length > 1))
         .map((element, i) => {
-            process.stdout.clearLine();
-            process.stdout.cursorTo(0);
+//            process.stdout.clearLine();
+//            process.stdout.cursorTo(0);
+            readline.clearLine(process.stdout, 0);
+            readline.cursorTo(process.stdout, 0);
             process.stdout.write(`Process way point ${i + 1} of ${data.elements.length}`);
 
             const coords = element.geometry.map(pt => [pt.lon, pt.lat]);
@@ -204,12 +218,12 @@ async function downloadOverpassData() {
             features: features
         };
 
-        const dir = './data';
+        const dir = `./data/${fileSaveMunicipality}`;
         if (!fs.existsSync(dir)) {
             fs.mkdirSync(dir, { recursive: true });
         }
 
-        const filePath = path.join(dir, 'osm-speedlimits.geojson');
+        const filePath = path.join(dir, `${fileSaveMunicipality}-osm-speedlimits.geojson`);
         fs.writeFileSync(filePath, JSON.stringify(geojson, null, 2));
 
         console.log(`Done: ${features.length} way points saved in '${filePath}'.`);

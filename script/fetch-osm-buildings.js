@@ -1,19 +1,30 @@
 const fs = require('fs');
 const path = require('path');
 
-const query = `
-[out:json][timeout:90];
-area["name"="Berlin"]["admin_level"="4"]->.berlin;
-(
-    way["building"="school"](area.berlin);
-    relation["building"="school"](area.berlin);
-    node["building"="school"](area.berlin);
-);
-out geom;
-`;
+function parseArguments() {
+    const args = process.argv.slice(2);
+    if (args.length < 1) {
+        return 'Berlin';
+    }
+
+    return args[0];
+}
 
 async function downloadOverpassData() {
-    console.log('Download school data from OpenStreetMap...');
+    const municipality = parseArguments();
+    const fileSaveMunicipality = municipality.replace(/\s+/g, '_').toLowerCase();
+    const query = `
+        [out:json][timeout:90];
+        area["name"="${municipality}"]["admin_level"="4"]->.searchArea;
+        (
+            way["building"="school"](area.searchArea);
+            relation["building"="school"](area.searchArea);
+            node["building"="school"](area.searchArea);
+        );
+        out geom;
+    `;
+
+    console.log(`Download school data from OpenStreetMap for ${municipality}...`);
 
     const bodyParams = new URLSearchParams();
     bodyParams.append('data', query);
@@ -35,7 +46,7 @@ async function downloadOverpassData() {
         const data = await response.json();
 
         const features = data.elements.map((element, i) => {
-            const district = element.tags?.['addr:suburb'] || element.tags['addr:city'] || 'Berlin';
+            const district = element.tags?.['addr:suburb'] || element.tags['addr:city'] || municipality;
             const street = (element.tags?.['addr:street'] || '') + ' ' + (element.tags?.['addr:housenumber'] || '');
             const title = element.tags?.name || '';
             const city = element.tags?.['addr:city'] || '';
@@ -85,12 +96,12 @@ async function downloadOverpassData() {
             features: features
         };
 
-        const dir = './data';
+        const dir = `./data/${fileSaveMunicipality}`;
         if (!fs.existsSync(dir)) {
             fs.mkdirSync(dir, { recursive: true });
         }
 
-        const filePath = path.join(dir, 'osm-buildings.geojson');
+        const filePath = path.join(dir, `${fileSaveMunicipality}-osm-buildings.geojson`);
         fs.writeFileSync(filePath, JSON.stringify(geojson, null, 2));
 
         console.log(`Done: ${features.length} school objects saved in '${filePath}'.`);
