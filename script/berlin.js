@@ -14,14 +14,14 @@ const CONFIG = {
     scriptOSMGrounds: path.resolve('./script/fetch-osm-grounds.js'),
     scriptOSMBuildings: path.resolve('./script/fetch-osm-buildings.js'),
     scriptOSMSpeedLimits: path.resolve('./script/fetch-osm-speedlimits.js'),
+    scriptSchoolCards: path.resolve('./script/generate-schoolcards.js'),
 
     dataMunicipalitySchooolsGeo: path.resolve('./data/berlin/berlin-geo-schools.geojson'),
     dataMunicipalitySchooolsScrape: path.resolve('./data/berlin/berlin-school-register.geojson'),
+    dataSchools: path.resolve('./data/berlin/berlin-schools.geojson'),
     dataOSMGrounds: path.resolve('./data/berlin/berlin-osm-grounds.geojson'),
     dataOSMBuildings: path.resolve('./data/berlin/berlin-osm-buildings.geojson'),
     dataOSMSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
-
-    destinationSchools: path.resolve('./data/berlin/berlin-schools.geojson'),
 };
 
 async function runScript(scriptPath, outputFilePath) {
@@ -185,22 +185,24 @@ async function main() {
     await runScript(CONFIG.scriptOSMBuildings, CONFIG.dataOSMBuildings);
     await runScript(CONFIG.scriptOSMSpeedLimits, CONFIG.dataOSMSpeedLimits);
 
-    const [geoData, scrapeData] = await Promise.all([
+    const [schoolGeoData, schoolScrapeData] = await Promise.all([
         readJsonFile(CONFIG.dataMunicipalitySchooolsGeo),
         readJsonFile(CONFIG.dataMunicipalitySchooolsScrape),
     ]);
 
-    const features = mergeDatasets(geoData, scrapeData);
-    const geojson = {
+    const schoolFeatures = mergeDatasets(schoolGeoData, schoolScrapeData);
+    const schoolGeojson = {
         type: 'FeatureCollection',
-        name: 'Berlin_Schools',
-        features: features
+        name: `${CONFIG.municipality}_Schools`,
+        features: schoolFeatures
     };
 
-    await fs.mkdir(path.dirname(CONFIG.destinationSchools), { recursive: true });
-    await fs.writeFile(CONFIG.destinationSchools, JSON.stringify(geojson, null, 2), 'utf8');
+    await fs.mkdir(path.dirname(CONFIG.dataSchools), { recursive: true });
+    await fs.writeFile(CONFIG.dataSchools, JSON.stringify(schoolGeojson, null, 2), 'utf8');
 
-    console.log(`Done: ${geojson.features.length} school objects saved in '${CONFIG.destinationSchools}'.`);
+    console.log(`Done: ${schoolGeojson.features.length} school objects saved in '${CONFIG.dataSchools}'.`);
+
+    await runScript(CONFIG.scriptSchoolCards, '');
 }
 
 main().catch((err) => {

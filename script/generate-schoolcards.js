@@ -1,36 +1,47 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const readline = require('readline');
 
-const PATH_BUILDINGS = './data/osm-buildings.geojson';
-const PATH_SCHOOLS = './data/bln-schools-mod.geojson';
-const PATH_STREETS = './data/osm-speedlimits.geojson';
-const PATH_GROUNDS = './data/osm-grounds.geojson';
-const CANVAS_SIZE = 200;    // target SVG viewBox (200 x 200 pixels)
-const VIEW_SIZE = 200;      // radius is 100 meter
+const CONFIG = {
+    dataSchools: path.resolve('./data/berlin/berlin-schools.geojson'),
+    dataGrounds: path.resolve('./data/berlin/berlin-osm-grounds.geojson'),
+    dataBuildings: path.resolve('./data/berlin/berlin-osm-buildings.geojson'),
+    dataSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
 
-// Berlin is approximately on latitude 52.52 degree north
-const METERS_PER_DEGREE_LON = 111320 * Math.cos(52.52 * Math.PI / 180);
-const METERS_PER_DEGREE_LAT = 111320;
+    finalSchoolCards: path.resolve('./data/berlin/berlin-school-cards.json'),
+    compressedSchoolCards: path.resolve('./dist/data.json.gz'),
 
-const OUTCODE_INSIDE = 0; // 0000
-const OUTCODE_BOTTOM = 1; // 0001
-const OUTCODE_RIGHT = 2;  // 0010
-const OUTCODE_LEFT = 4;   // 0100
-const OUTCODE_TOP = 8;    // 1000
+    // Berlin is approximately on latitude 52.52 degree north
+    metersPerDegreeLon: 111320 * Math.cos(52.52 * Math.PI / 180),
+    metersPerDegreeLat: 111320,
 
-const LIMIT_RANGE_ALL = 'ALL';             // 06:00 - 18:00
-const LIMIT_RANGE_MORNING = 'MORNING';     // 06:00 - 08:00
-const LIMIT_RANGE_AFTERNOON = 'AFTERNOON'; // 13:30 - 18:00
-const LIMIT_RANGE_PARTLY = 'PARTLY';       // 08:00 - 16:00
-const LIMIT_RANGE_POOR = 'POOR';           // >06:00 - <18:00
+    canvasSize: 200,    // target SVG viewBox (200 x 200 pixels)
+    viewSize: 200,      // radius is 100 meter
+
+    outcodes: {
+        inside: 0, // 0000
+        bottom: 1, // 0001
+        right: 2,  // 0010
+        left: 4,   // 0100
+        top: 8     // 1000
+    },
+
+    limitRanges: {
+        all: 'ALL',             // 06:00 - 18:00
+        morning: 'MORNING',     // 06:00 - 08:00
+        afternoon: 'AFTERNOON', // 13:30 - 18:00
+        partly: 'PARTLY',       // 08:00 - 16:00
+        poor: 'POOR'            // >06:00 - <18:00
+    },
+};
 
 function convertGeoToSVG(lon, lat, centerLon, centerLat) {
-    const diffX = (lon - centerLon) * METERS_PER_DEGREE_LON;
-    const diffY = (lat - centerLat) * METERS_PER_DEGREE_LAT;
+    const diffX = (lon - centerLon) * CONFIG.metersPerDegreeLon;
+    const diffY = (lat - centerLat) * CONFIG.metersPerDegreeLat;
 
-    const x = Math.round(((diffX + VIEW_SIZE) / (VIEW_SIZE * 2)) * CANVAS_SIZE);
-    const y = Math.round(((VIEW_SIZE - diffY) / (VIEW_SIZE * 2)) * CANVAS_SIZE);
+    const x = Math.round(((diffX + CONFIG.viewSize) / (CONFIG.viewSize * 2)) * CONFIG.canvasSize);
+    const y = Math.round(((CONFIG.viewSize - diffY) / (CONFIG.viewSize * 2)) * CONFIG.canvasSize);
 
     return [x, y];
 }
@@ -38,55 +49,55 @@ function convertGeoToSVG(lon, lat, centerLon, centerLat) {
 function isInsideCanvas([x, y]) {
     const ret =
         (x >= 0) &&
-        (x <= CANVAS_SIZE) &&
+        (x <= CONFIG.canvasSize) &&
         (y >= 0) &&
-        (y <= CANVAS_SIZE);
+        (y <= CONFIG.canvasSize);
     return ret;
 }
 
 function getOutCode(x, y, minX, minY, maxX, maxY) {
-    let code = OUTCODE_INSIDE;
+    let code = CONFIG.outcodes.inside;
 
     if (x < minX) {
-        code |= OUTCODE_LEFT;
+        code |= CONFIG.outcodes.left;
     } else if (x > maxX) {
-        code |= OUTCODE_RIGHT;
+        code |= CONFIG.outcodes.right;
     }
 
     if (y < minY) {
-        code |= OUTCODE_BOTTOM;
+        code |= CONFIG.outcodes.bottom;
     } else if (y > maxY) {
-        code |= OUTCODE_TOP;
+        code |= CONFIG.outcodes.top;
     }
 
     return code;
 }
 
-function bboxClip([x1, y1], [x2, y2], minX = 0, minY = 0, maxX = CANVAS_SIZE, maxY = CANVAS_SIZE) {
+function bboxClip([x1, y1], [x2, y2], minX = 0, minY = 0, maxX = CONFIG.canvasSize, maxY = CONFIG.canvasSize) {
     let code1 = getOutCode(x1, y1, minX, minY, maxX, maxY);
     let code2 = getOutCode(x2, y2, minX, minY, maxX, maxY);
     let accept = false;
 
     while (true) {
-        if ((code1 | code2) === OUTCODE_INSIDE) {
+        if ((code1 | code2) === CONFIG.outcodes.inside) {
             accept = true;
             break;
-        } else if ((code1 & code2) !== OUTCODE_INSIDE) {
+        } else if ((code1 & code2) !== CONFIG.outcodes.inside) {
             break;
         } else {
             let x, y;
-            const outcodeOut = code1 !== OUTCODE_INSIDE ? code1 : code2;
+            const outcodeOut = code1 !== CONFIG.outcodes.inside ? code1 : code2;
 
-            if (outcodeOut & OUTCODE_TOP) {
+            if (outcodeOut & CONFIG.outcodes.top) {
                 x = x1 + (x2 - x1) * (maxY - y1) / (y2 - y1);
                 y = maxY;
-            } else if (outcodeOut & OUTCODE_BOTTOM) {
+            } else if (outcodeOut & CONFIG.outcodes.bottom) {
                 x = x1 + (x2 - x1) * (minY - y1) / (y2 - y1);
                 y = minY;
-            } else if (outcodeOut & OUTCODE_RIGHT) {
+            } else if (outcodeOut & CONFIG.outcodes.right) {
                 y = y1 + (y2 - y1) * (maxX - x1) / (x2 - x1);
                 x = maxX;
-            } else if (outcodeOut & OUTCODE_LEFT) {
+            } else if (outcodeOut & CONFIG.outcodes.left) {
                 y = y1 + (y2 - y1) * (minX - x1) / (x2 - x1);
                 x = minX;
             }
@@ -139,7 +150,7 @@ function streetIntersectsCanvas(coords) {
             const minY = Math.min(p1[1], p2[1]);
             const maxY = Math.max(p1[1], p2[1]);
 
-            if (!(maxX < 0 || minX > CANVAS_SIZE || maxY < 0 || minY > CANVAS_SIZE)) {
+            if (!(maxX < 0 || minX > CONFIG.canvasSize || maxY < 0 || minY > CONFIG.canvasSize)) {
                 return true;
             }
         }
@@ -185,24 +196,26 @@ function isValidSchool([x, y]) {
     return (x !== 13.409779) && (y !== 52.520645);
 }
 
-function processOSMData() {
+function processData() {
     console.log('Convert school data...');
 
-    if (!fs.existsSync(PATH_SCHOOLS) || !fs.existsSync(PATH_STREETS) || !fs.existsSync(PATH_BUILDINGS) || !fs.existsSync(PATH_GROUNDS)) {
+    if (!fs.existsSync(CONFIG.dataSchools) || !fs.existsSync(CONFIG.dataSpeedLimits) || !fs.existsSync(CONFIG.dataBuildings) || !fs.existsSync(CONFIG.dataGrounds)) {
         console.error('Files missing: Please run all fetch scripts first!');
         return;
     }
 
-    const schools = JSON.parse(fs.readFileSync(PATH_SCHOOLS, 'utf8')).features;
-    const streets = JSON.parse(fs.readFileSync(PATH_STREETS, 'utf8')).features;
-    const buildings = JSON.parse(fs.readFileSync(PATH_BUILDINGS, 'utf8')).features;
-    const grounds = JSON.parse(fs.readFileSync(PATH_GROUNDS, 'utf8')).features;
+    const schools = JSON.parse(fs.readFileSync(CONFIG.dataSchools, 'utf8')).features;
+    const streets = JSON.parse(fs.readFileSync(CONFIG.dataSpeedLimits, 'utf8')).features;
+    const buildings = JSON.parse(fs.readFileSync(CONFIG.dataBuildings, 'utf8')).features;
+    const grounds = JSON.parse(fs.readFileSync(CONFIG.dataGrounds, 'utf8')).features;
 
     const cards = [];
 
     schools.forEach((school, index) => {
-        process.stdout.clearLine();
-        process.stdout.cursorTo(0);
+//        process.stdout.clearLine();
+//        process.stdout.cursorTo(0);
+        readline.clearLine(process.stdout, 0);
+        readline.cursorTo(process.stdout, 0);
         process.stdout.write(`Process school ${index + 1} of ${schools.length}`);
 
         const id = school.properties.ref || `school_${index + 1}`;
@@ -239,12 +252,12 @@ function processOSMData() {
                     let calcLength = length;
                     let calcSpeed = speed;
                     if (conditional) {
-                        if (conditional.range === LIMIT_RANGE_ALL) {
+                        if (conditional.range === CONFIG.limitRanges.all) {
                             calcSpeed = conditional.speed;
-                        } else if ((conditional.range === LIMIT_RANGE_MORNING) || (conditional.range === LIMIT_RANGE_AFTERNOON) || (conditional.range === LIMIT_RANGE_PARTLY)) {
+                        } else if ((conditional.range === CONFIG.limitRanges.morning) || (conditional.range === CONFIG.limitRanges.afternoon) || (conditional.range === CONFIG.limitRanges.partly)) {
                             calcSpeed = conditional.speed;
                             calcLength /= 2;
-                        } else if (conditional.range === LIMIT_RANGE_POOR) {
+                        } else if (conditional.range === CONFIG.limitRanges.poor) {
                             calcSpeed = conditional.speed;
                             calcLength /= 4;
                         }
@@ -382,30 +395,17 @@ function processOSMData() {
     });
     console.log('');
 
-    const dir = './data';
-    if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir);
-    }
+    fs.mkdirSync(path.dirname(CONFIG.finalSchoolCards), { recursive: true });
+    fs.writeFileSync(CONFIG.finalSchoolCards, JSON.stringify(cards/*, null, 2*/), 'utf8');
 
-    const filePath = path.join(dir, 'school-cards.json');
-    fs.writeFileSync(filePath, JSON.stringify(cards/*, null, 2*/));
-
-    console.log(`Done: ${Object.keys(cards).length} school cards saved in '${filePath}'.`);
+    console.log(`Done: ${Object.keys(cards).length} school cards saved in '${CONFIG.finalSchoolCards}'.`);
 }
 
 function compressFile() {
-    let dir = './data';
-    const inputPath = path.join(dir, 'school-cards.json');
+    fs.mkdirSync(path.dirname(CONFIG.compressedSchoolCards), { recursive: true });
 
-    dir = './dist';
-    if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir);
-    }
-
-    const outputPath = path.join(dir, 'data.json.gz');
-
-    const input = fs.createReadStream(inputPath);
-    const output = fs.createWriteStream(outputPath);
+    const input = fs.createReadStream(CONFIG.finalSchoolCards);
+    const output = fs.createWriteStream(CONFIG.compressedSchoolCards);
 
     const gzip = zlib.createGzip();
 //    const gzip = zlib.createBrotliCompress();
@@ -415,14 +415,14 @@ function compressFile() {
     gzip.on('error', (err) => console.error('Compression error:', err));
     output.on('error', (err) => console.error('Output error:', err));
     output.on('finish', () => {
-        console.log(`Done: Finale file distributed in '${outputPath}'.`);
+        console.log(`Done: Finale file distributed in '${CONFIG.compressedSchoolCards}'.`);
 
-        const inputStats = fs.statSync(inputPath);
-        const outputStats = fs.statSync(outputPath);
+        const inputStats = fs.statSync(CONFIG.finalSchoolCards);
+        const outputStats = fs.statSync(CONFIG.compressedSchoolCards);
 
         console.log(`  File size: ${outputStats.size} bytes (compression ratio ${Math.round(100 - (outputStats.size / inputStats.size * 100))}%).`);
     });
 }
 
-processOSMData();
+processData();
 compressFile();
