@@ -364,7 +364,7 @@ function processData() {
 
         let imagePath = '';
         if (image !== '') {
-            imagePath = `dist/school-${index + 1}.${image.split('.').slice(-1)[0]}`;
+            imagePath = `dist/school-${String(id).toLowerCase()}.${image.split('.').slice(-1)[0]}`;
             if (!fs.existsSync(imagePath)) {
                 console.warn(`\nImage file '${imagePath}' does not exist. Please download '${image}', rename it, and place it in the 'dist' directory.`);
             }
