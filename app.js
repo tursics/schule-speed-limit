@@ -513,6 +513,9 @@ console.log(found);
             if (a.speed !== b.speed) {
                 return b.speed - a.speed;
             }
+            if (a.distance !== b.distance) {
+                return b.distance - a.distance;
+            }
             return a.name < b.name ? -1 : 1;
         });
 
@@ -543,7 +546,9 @@ console.log(found);
                 conditionSign += `<span class="time">${start}-${end} h</span>`;
             }
 
-            signs += `<div class="row"><span class="name">${item.name}${conditionSign}</span><span class="distance ${item.time ? 'maybe' : ''}">${item.distance} m</span></div>`;
+            if (item.distance > 1) {
+                signs += `<div class="row"><span class="name">${item.name}${conditionSign}</span><span class="distance ${item.time ? 'maybe' : ''}">${item.distance} m</span></div>`;
+            }
         });
         signs += '</div></div>';
 
