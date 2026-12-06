@@ -45,6 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         elemSchoolList.innerHTML = '';
 
+        schools.sort((a, b) => a.title.localeCompare(b.title));
+
         Object.values(schools).forEach(school => {
             let show = false;
             if (prefix.length !== 2) {
