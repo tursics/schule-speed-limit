@@ -33,54 +33,63 @@
 }
 
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 100;
     src: url(fonts/Teko-Light.ttf) format('truetype');
 }
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 200;
     src: url(fonts/Teko-Light.ttf) format('truetype');
 }
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 300;
     src: url(fonts/Teko-Light.ttf) format('truetype');
 }
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 400;
     src: url(fonts/Teko-Medium.ttf) format('truetype');
 }
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 500;
     src: url(fonts/Teko-Medium.ttf) format('truetype');
 }
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 600;
     src: url(fonts/Teko-SemiBold.ttf) format('truetype');
 }
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 700;
     src: url(fonts/Teko-SemiBold.ttf) format('truetype');
 }
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 800;
     src: url(fonts/Teko-Bold.ttf) format('truetype');
 }
 @font-face {
+    font-display: swap;
     font-family: 'Teko';
     font-style: normal;
     font-weight: 900;
@@ -898,7 +907,8 @@ body {
 }
 .panel.statcard .trafficsigns .list .row .distance {
     color: #fff;
-    font-weight: 600;
+    font-weight: 500;
+    letter-spacing: .04em;
     white-space: nowrap;
 }
 .panel.statcard .trafficsigns .list.danger .row .distance {
