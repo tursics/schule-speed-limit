@@ -14,7 +14,7 @@
     <div class="ambient-glow"></div>
     <div class="grid">
 
-        <div class="control">
+        <nav class="control" role="navigation">
             <div class="info box active">
                 <div class="bar">
                     <span class="title">Schulweg-Sicherheit</span>
@@ -22,7 +22,7 @@
                 </div>
                 <div class="body">
                     <div class="block">
-                        <label>Bezirk auswählen</label>
+                        <label for="district-list">Bezirk auswählen</label>
                         <div class="select-wrapper">
                             <select id="district-list">
                                 <option value="all">Ganz Berlin</option>
@@ -44,7 +44,7 @@
                     </div>
 
                     <div class="block">
-                        <label>Schule auswählen</label>
+                        <label for="school-list">Schule auswählen</label>
                         <div class="select-wrapper">
                             <select id="school-list"></select>
                         </div>
@@ -153,9 +153,9 @@
                 </div>
             </div>
 
-        </div>
+        </nav>
 
-        <div class="panel schoolcard" data-id="">
+        <main class="panel schoolcard" data-id="" role="main">
             <div class="inlay">
 
                 <div class="header">
@@ -228,7 +228,7 @@
                 </div>
 
             </div>
-        </div>
+        </main>
 
         <div class="panel statcard">
             <div class="inlay">
