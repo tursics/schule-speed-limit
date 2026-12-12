@@ -591,8 +591,6 @@ console.log(found);
         return new Response(stream);
     }
 
-    updateResponsiveLayout();
-
     initTouchEvents();
 
     fetchGZIP(dataRoot + 'dist/data.json.gz')
@@ -638,48 +636,3 @@ function setURLDistrict(district) {
 
     window.history.replaceState({}, '', url);
 }
-
-function updateResponsiveLayout() {
-    const windowWidth = window.innerWidth;
-    const windowHeight = window.innerHeight;
-    const bodyPadding = 16 * 1;
-    const gridGap = 16 * 1;
-    const controlWidth = 16 * 19;
-    const controlHeight = 16 * 17.25;
-
-//    const isPortrait = windowHeight >= windowWidth;
-    const isPortrait = window.matchMedia('(orientation: portrait)').matches;
-
-    const width = isPortrait ? (windowWidth - gridGap - bodyPadding) : (windowWidth - controlWidth - gridGap * 2 - bodyPadding);
-    const height = isPortrait ? (windowHeight - controlHeight - bodyPadding) : (windowHeight - 2 * bodyPadding);
-
-    const schoolCardHeight = 41.25;
-    const schoolCardWidth = 25;
-    const statCardWidth = 20;
-    const fontSizeHeight = Math.round(height / schoolCardHeight * 100) / 100;
-    const fontSizeWidth = Math.round(width / (schoolCardWidth + statCardWidth) * 100) / 100;
-    const panelFontSize = Math.min(fontSizeHeight, fontSizeWidth);
-
-    const gridMarginX = Math.round((width - (schoolCardWidth + statCardWidth) * panelFontSize) / 2);
-
-    document.documentElement.style.setProperty('--grid-margin', `${gridMarginX}px`);
-    document.documentElement.style.setProperty('--panel-font-size', `${panelFontSize}px`);
-    document.documentElement.style.setProperty('--vh', `${windowHeight * 0.01}px`);
-
-    const elemMapImage = document.querySelector('.map .tile svg');
-    elemMapImage.removeAttribute('width');
-    elemMapImage.removeAttribute('height');
-    if (!elemMapImage.getAttribute('viewBox')) {
-        elemMapImage.setAttribute('viewBox', '0 0 200 200');
-    }
-}
-
-let resizeTimer;
-window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(updateResponsiveLayout, 60);
-});
-
-window.addEventListener('orientationchange', () => {
-    setTimeout(updateResponsiveLayout, 100);
-});
