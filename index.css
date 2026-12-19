@@ -752,11 +752,6 @@ body {
     user-select: none;
     width: 4.5em;
 }
-.panel.schoolcard .controls button:hover {
-    background: var(--panel-border-15);
-    box-shadow: 0 0 1em var(--card-border-60);
-    color: #ffffff;
-}
 
 .panel.schoolcard .controls button svg {
     height: 2em;
@@ -1043,10 +1038,6 @@ body {
     padding: .35rem .5rem .25rem .5rem;
     text-decoration: none;
 }
-.control .body .select-wrapper:hover, .control .body .button:hover {
-    border-color: var(--panel-border-60);
-    color: var(--accent-cyan);
-}
 .control .body .select-wrapper::before {
     border-bottom: .45rem solid var(--panel-border-40);
     border-left: .3rem solid transparent;
@@ -1059,29 +1050,16 @@ body {
     transform: rotate(180deg);
     transition: all .2s ease;
 }
-.control .body .select-wrapper:hover::before {
-    border-bottom-color: var(--panel-border-60);
-}
 .beta .control .beta .body .button {
     background: var(--score-75);
     color: #000;
-}
-.beta .control .beta .body .button:hover {
-    border-color: var(--score-0);
-    color: var(--score-0);
 }
 
 .control .box.info .body .select-wrapper {
     border-color: var(--panel-border-60);
 }
-.control .box.info .body .select-wrapper:hover {
-    border-color: var(--accent-cyan);
-}
 .control .box.info .body .select-wrapper::before {
     border-bottom-color: var(--panel-border-60);
-}
-.control .box.info .body .select-wrapper:hover::before {
-    border-bottom-color: var(--accent-cyan);
 }
 .control .box.info .body .select-wrapper select {
     background: var(--panel-bg-light);
@@ -1135,9 +1113,48 @@ body {
     text-decoration-color: var(--panel-border-60);
     transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
+
+/*                */
+/* Control focus */
+/*              */
+
+.control .box.info .body .select-wrapper:hover,
+.control .body .button:hover,
 .control .body a:hover {
+    border-color: var(--accent-cyan);
     color: var(--accent-cyan);
     text-decoration-color: var(--accent-cyan);
+}
+.control .box.info .body .select-wrapper:hover::before {
+    border-bottom-color: var(--accent-cyan);
+}
+
+.beta .control .beta .body .button:hover {
+    border-color: var(--score-0);
+    color: var(--score-0);
+}
+
+.panel.schoolcard .controls button:hover {
+    background: var(--panel-border-15);
+    box-shadow: 0 0 1em var(--card-border-60);
+    color: #ffffff;
+}
+
+.control .body .select-wrapper:focus-within,
+.control .body .button:focus-visible,
+.control .body a:focus-visible,
+.panel.schoolcard .controls button:focus-visible {
+    outline: .1rem solid var(--panel-border-40);
+    outline-offset: .15rem;
+}
+.control .box.info .body .select-wrapper:focus-within {
+    outline-color: var(--panel-border-60);
+}
+.panel.schoolcard .controls button:focus-visible {
+    outline-color: var(--accent-cyan);
+}
+.beta .control .beta .body .button:focus-visible {
+    outline-color: var(--score-75);
 }
 
 /*               */
