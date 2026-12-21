@@ -76,7 +76,9 @@ Edit: Im November wurden die Scripte für die Datenabfrage angepasst. Es werden 
 
 Die offiziellen Schulgebäude werden über die [ALKIS-Gebäude](https://daten.berlin.de/datensaetze/alkis-berlin-gebaude-wfs-728b368a) bezogen. Eine genaue Zuordnung zu einer Schule ist nicht möglich, da nur die Namen der Schulen benutzt werden, diese aber nicht immer in den Metadaten enthalten sind.
 
-Ausgehend von den Punktdaten der Schulen wurden über OSM alle Schulgebäude in einem 200x200 Meter Quadranten abgerufen. Das ist etwas unsauber, aber führte fast bei jeder Schule zu Ergebnissen. Die meisten Schulen enthielten Gebäudeumringe, einige nur Punktkoordinaten. Einige Schulen wurden in OSM nicht gefunden und werden entsprechend in der Auswertung nicht angezeigt (leere Karte).
+Die Daten der Schulgebäude werden ebenfalls aus der **OSM** bezogen. Der Vergleich zeigt, dass die Umrisse weniger genau sind und einige Schulgebäude fehlen. Daher werden diese Daten nicht weiter benutzt.
+
+Ausgehend von den Punktdaten der Schulen wurden alle Schulgebäude in einem 200x200 Meter Quadranten abgerufen. Das ist etwas unsauber, aber führte fast bei jeder Schule zu Ergebnissen. Die meisten Schulen enthielten Gebäudeumringe, einige nur Punktkoordinaten. Einige Schulen wurden in den Gebäudedaten nicht gefunden und werden in der Auswertung als Ping angezeigt.
 
 ### Schulgelände
 

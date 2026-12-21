@@ -264,8 +264,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function get3DBuilding(building, serial, count) {
         const polygonPoints = building.coords;
+        const levels = building.levels || 1;
+        const title = building.name || '';
         const rotation = parseInt(elemMapTile.style.getPropertyValue('--rotate') || '0', 10);
-        const height = 18;
+        const height = 7.5 * levels;
         const sin = Math.sin(rotation * Math.PI / 180);
         const cos = Math.cos(rotation * Math.PI / 180);
         const offsetX = height * sin;
@@ -281,6 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ]);
 
         let svg = '<g class="building">';
+        svg += `<title>${title}</title>`;
 
         const campusStr = polygonPoints.map(pt => pt.join(',')).join(' ');
         svg += `<polygon class="ground-shadow" points="${campusStr}" />`;
