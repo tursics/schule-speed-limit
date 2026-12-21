@@ -300,6 +300,7 @@ function processData() {
                     localBuildings.push({
                         name: building.properties.title || '',
                         ref: building.properties.ref || '',
+                        levels: building.properties.levels || 1,
                         coords: svgCoords
                     });
                 });
@@ -311,6 +312,7 @@ function processData() {
                         localBuildings.push({
                             name: building.properties.title || '',
                             ref: building.properties.ref || '',
+                            levels: building.properties.levels || 1,
                             coords: svgCoords
                         });
                     });
@@ -328,6 +330,7 @@ function processData() {
             localBuildings.push({
                 name: title,
                 ref: id,
+                levels: 1,
                 coords: svgCoords
             });
         }
