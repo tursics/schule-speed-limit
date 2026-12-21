@@ -12,6 +12,7 @@ const CONFIG = {
     scriptMunicipalityGeo: path.resolve('./script/fetch-berlin-schools-geo.js'),
     scriptMunicipalityScrape: path.resolve('./script/fetch-berlin-schools-scrape.js'),
     scriptOSMGrounds: path.resolve('./script/fetch-osm-grounds.js'),
+    scriptMunicipalityBuildings: path.resolve('./script/fetch-berlin-buildings.js'),
     scriptOSMBuildings: path.resolve('./script/fetch-osm-buildings.js'),
     scriptOSMSpeedLimits: path.resolve('./script/fetch-osm-speedlimits.js'),
     scriptSchoolCards: path.resolve('./script/generate-schoolcards.js'),
@@ -20,6 +21,8 @@ const CONFIG = {
     dataMunicipalitySchooolsScrape: path.resolve('./data/berlin/berlin-school-register.geojson'),
     dataSchools: path.resolve('./data/berlin/berlin-schools.geojson'),
     dataOSMGrounds: path.resolve('./data/berlin/berlin-osm-grounds.geojson'),
+    dataMunicipalityBuildings: path.resolve('./data/berlin/berlin-alkis-buildings.geojson'),
+    dataBuildings: path.resolve('./data/berlin/berlin-buildings.geojson'),
     dataOSMBuildings: path.resolve('./data/berlin/berlin-osm-buildings.geojson'),
     dataOSMSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
 };
@@ -176,12 +179,22 @@ function mergeDatasets(primaryData, additionalData) {
     return schools.filter((s) => s);
 }
 
+async function copyFile(sourcePath, targetPath) {
+    try {
+        await fs.copyFile(sourcePath, targetPath);
+        console.log(`Done: copied '${path.basename(sourcePath)}' to '${path.basename(targetPath)}'.`);
+    } catch (err) {
+        console.error('Error copying file:', err.message);
+    }
+}
+
 async function main() {
     console.log('');
 
     await runScript(CONFIG.scriptMunicipalityGeo, CONFIG.dataMunicipalitySchooolsGeo);
     await runScript(CONFIG.scriptMunicipalityScrape, CONFIG.dataMunicipalitySchooolsScrape);
     await runScript(CONFIG.scriptOSMGrounds, CONFIG.dataOSMGrounds);
+    await runScript(CONFIG.scriptMunicipalityBuildings, CONFIG.dataMunicipalityBuildings);
     await runScript(CONFIG.scriptOSMBuildings, CONFIG.dataOSMBuildings);
     await runScript(CONFIG.scriptOSMSpeedLimits, CONFIG.dataOSMSpeedLimits);
 
@@ -189,18 +202,17 @@ async function main() {
         readJsonFile(CONFIG.dataMunicipalitySchooolsGeo),
         readJsonFile(CONFIG.dataMunicipalitySchooolsScrape),
     ]);
-
     const schoolFeatures = mergeDatasets(schoolGeoData, schoolScrapeData);
     const schoolGeojson = {
         type: 'FeatureCollection',
         name: `${CONFIG.municipality}_Schools`,
         features: schoolFeatures
     };
-
     await fs.mkdir(path.dirname(CONFIG.dataSchools), { recursive: true });
     await fs.writeFile(CONFIG.dataSchools, JSON.stringify(schoolGeojson, null, 2), 'utf8');
-
     console.log(`Done: ${schoolGeojson.features.length} school objects saved in '${CONFIG.dataSchools}'.`);
+
+    await copyFile(CONFIG.dataMunicipalityBuildings, CONFIG.dataBuildings);
 
     await runScript(CONFIG.scriptSchoolCards, '');
 }

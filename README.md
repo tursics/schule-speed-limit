@@ -121,6 +121,7 @@ node script/berlin.js
 # calls node script/fetch-berlin-schools-geo.js
 # calls node script/fetch-berlin-schools-scrape.js
 # calls node script/fetch-osm-grounds.js
+# calls node script/fetch-berlin-buildings.js
 # calls node script/fetch-osm-buildings.js
 # calls node script/fetch-osm-speedlimits.js
 
