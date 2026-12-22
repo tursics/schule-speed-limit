@@ -84,6 +84,8 @@ Ausgehend von den Punktdaten der Schulen wurden alle Schulgebäude in einem 200x
 
 Nach dem eben beschriebenen Verfahren wurden die Schulgelände von OSM abgefragt. Punkte werden ignoriert und nur Flächen in die Datenbasis übernommen. Die Flächen sind teilweise unsauber gestaltet. So können zu einer Schule das Schulgelände aus mehreren Polygonen bestehen. Es gibt aber auch Doppel-Schulstandorte mit sich berührenden Polygonen - diese sehen vergleichbar aus. Somit können auch nur alle Schulgelände-Polygone im 200x200 Meter Quadrant angezeigt werden.
 
+https://daten.berlin.de/datensaetze/berliner-landesgrundvermogen-wfs-4e4aeecf
+
 ### Straßennetz
 
 Das Straßennetz für ganz Berlin wurde von der **OSM** herunter geladen und anschließend für jeden Schulpunkt im 200x200 Meter Quadrant beschnitten. Zur Typisierung von Straßen gibt es im OSM-Wiki eine eigene Seite. Besonders bei "kleinen" Straßen gibt es unterschiedliche Arten diese auszuzeichnen. Wege, Einfahrten, Parkplätze, Pfade sehen für mich kaum unterscheidbar aus. Vermutlich gibt es hier Probleme bei der korrekten Interpretation.
@@ -122,19 +124,12 @@ Ich habe ein paar Skripte vorbereitet. Einfach in einer Bash folgende Befehle ei
 node script/berlin.js
 # calls node script/fetch-berlin-schools-geo.js
 # calls node script/fetch-berlin-schools-scrape.js
+# calls node script/fetch-berlin-grounds.js
 # calls node script/fetch-osm-grounds.js
 # calls node script/fetch-berlin-buildings.js
 # calls node script/fetch-osm-buildings.js
 # calls node script/fetch-osm-speedlimits.js
-
-node script/generate-osm-schoolcards.js
-
-node script/fetch-bln-speedlimits.js
-
-node script/fetch-alkis-buildings.js # create data/gebaeude_alkis.geojson
-node script/generate-school-cards.js # create dist/schools_cards_db.json
-
-node fetch-alkis-flurstueck.js
+# calls node script/generate-schoolcards.js
 ```
 
 Die Daten werden im Ordner `data` abgelegt. Jede Datenquelle wird in ein GeoJSON umgewandelt. Um eine schnelle Vorschau der .geojson-Dateien zu bekommen kann man den Online-Dienst [geojson.io](https://geojson.io/) nutzen, für Vergleiche [geosuite.app](https://geosuite.app/). So soll sichergestellt werden, dass dieses Projekt auch außerhalb von Berlin funktionieren kann.

@@ -5,7 +5,7 @@ const readline = require('readline');
 
 const CONFIG = {
     dataSchools: path.resolve('./data/berlin/berlin-schools.geojson'),
-    dataGrounds: path.resolve('./data/berlin/berlin-osm-grounds.geojson'),
+    dataGrounds: path.resolve('./data/berlin/berlin-grounds.geojson'),
     dataBuildings: path.resolve('./data/berlin/berlin-buildings.geojson'),
     dataSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
 
@@ -353,6 +353,18 @@ function processData() {
                         name: ground.properties.title || '',
                         ref: ground.properties.ref || '',
                         coords: svgCoords
+                    });
+                });
+            } else if (ground.geometry && (ground.geometry.type === 'MultiPolygon')) {
+                ground.geometry.coordinates.forEach(multiGround => {
+                    multiGround.forEach(singleGround => {
+                        const svgCoords = singleGround.map(point => convertGeoToSVG(point[0], point[1], centerLon, centerLat));
+
+                        localGrounds.push({
+                            name: ground.properties.title || '',
+                            ref: ground.properties.ref || '',
+                            coords: svgCoords
+                        });
                     });
                 });
             } else if (ground.geometry && (ground.geometry.type === 'Point')) {

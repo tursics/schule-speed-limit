@@ -31,7 +31,7 @@ async function downloadWFSData(baseUrl, typeName) {
         service: 'WFS',
         version: '2.0.0',
         request: 'GetFeature',
-        CQL_FILTER: `(gfk == 3021) OR (gfk == 3210) OR (gfk == 3211) OR (gfk == 3212)`,
+        CQL_FILTER: `(gfk == 3021) OR (gfk == 3211)`,
         typeNames: typeName,
         srsName,
         outputFormat,
