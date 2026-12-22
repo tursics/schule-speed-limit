@@ -267,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const levels = building.levels || 1;
         const title = building.name || '';
         const rotation = parseInt(elemMapTile.style.getPropertyValue('--rotate') || '0', 10);
-        const height = 7.5 * levels;
+        const height = 6 * levels;
         const sin = Math.sin(rotation * Math.PI / 180);
         const cos = Math.cos(rotation * Math.PI / 180);
         const offsetX = height * sin;
@@ -524,7 +524,7 @@ console.log(found);
 
         let current = 0;
         signs += '<div><div>';
-        speedlimits.forEach(item => {
+        speedlimits.filter(item => item.distance > 1).forEach(item => {
             let addition = '';
             if (current !== item.speed) {
                 current = item.speed;
@@ -549,9 +549,7 @@ console.log(found);
                 conditionSign += `<span class="time">${start}-${end} h</span>`;
             }
 
-            if (item.distance > 1) {
-                signs += `<div class="row"><span class="name">${item.name}${conditionSign}</span><span class="distance ${item.time ? 'maybe' : ''}">${item.distance} m</span></div>`;
-            }
+            signs += `<div class="row"><span class="name">${item.name}${conditionSign}</span><span class="distance ${item.time ? 'maybe' : ''}">${item.distance} m</span></div>`;
         });
         signs += '</div></div>';
 
