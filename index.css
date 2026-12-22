@@ -382,8 +382,6 @@ body {
 
 .map svg .campus-polygon {
     fill: #707f83;
-    stroke: #aec7cf;
-    stroke-width: .75px;
 }
 
 .map svg .street {
