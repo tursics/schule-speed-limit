@@ -23,8 +23,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const elemInfoBox = document.querySelector('.control .info.box');
     const elemStatsBox = document.querySelector('.control .stats.box');
-    const elemBetaBox = document.querySelector('.control .beta.box');
     const elemInfosBox = document.querySelector('.control .infos.box');
+    const elemBetaBox = document.querySelector('.control .beta.box');
+    const elemBetaButtonUseOSM = document.getElementById('button-use-osm');
+    const elemBetaButtonUseMunicipality = document.getElementById('button-use-municipality');
 
     const elemMap = document.querySelector('.map');
     const elemMapTile = document.querySelector('.map .tile');
@@ -146,6 +148,37 @@ document.addEventListener('DOMContentLoaded', () => {
                 event.preventDefault();
                 elemInfoBox.classList.toggle('active');
                 event.target.closest('.box').classList.toggle('active');
+            });
+        });
+
+        elemBetaButtonUseOSM.addEventListener('click', (event) => {
+            event.preventDefault();
+            elemBetaButtonUseOSM.disabled = true;
+            elemBetaButtonUseMunicipality.disabled = false;
+
+            fetchGZIP(dataRoot + 'dist/data-osm.json.gz')
+            .then(res => res.json())
+            .then(data => {
+                schools = data;
+
+                const initialSchool = getURLSchool();
+                updateSchoolList(initialSchool);
+                updateBarChart();
+            });
+        });
+        elemBetaButtonUseMunicipality.addEventListener('click', (event) => {
+            event.preventDefault();
+            elemBetaButtonUseOSM.disabled = false;
+            elemBetaButtonUseMunicipality.disabled = true;
+
+            fetchGZIP(dataRoot + 'dist/data.json.gz')
+            .then(res => res.json())
+            .then(data => {
+                schools = data;
+
+                const initialSchool = getURLSchool();
+                updateSchoolList(initialSchool);
+                updateBarChart();
             });
         });
 

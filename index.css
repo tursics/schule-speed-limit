@@ -1051,6 +1051,13 @@ body {
 .beta .control .beta .body .button {
     background: var(--score-75);
     color: #000;
+    cursor: pointer;
+}
+.beta .control .beta .body .button[disabled] {
+    background: var(--panel-bg);
+    border-color: var(--score-75);
+    color: var(--score-75);
+    cursor: initial;
 }
 
 .control .box.info .body .select-wrapper {
@@ -1130,6 +1137,10 @@ body {
 .beta .control .beta .body .button:hover {
     border-color: var(--score-0);
     color: var(--score-0);
+}
+.beta .control .beta .body .button[disabled]:hover {
+    border-color: var(--score-75);
+    color: var(--score-75);
 }
 
 .panel.schoolcard .controls button:hover {
