@@ -28,6 +28,8 @@ const CONFIG = {
     dataBuildings: path.resolve('./data/berlin/berlin-buildings.geojson'),
     dataOSMBuildings: path.resolve('./data/berlin/berlin-osm-buildings.geojson'),
     dataOSMSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
+    dataFinaleSchoolCards: path.resolve('./dist/data.json.gz'),
+    dataFinaleSOSMchoolCards: path.resolve('./dist/data-osm.json.gz'),
 };
 
 async function runScript(scriptPath, outputFilePath) {
@@ -216,9 +218,15 @@ async function main() {
     await fs.writeFile(CONFIG.dataSchools, JSON.stringify(schoolGeojson, null, 2), 'utf8');
     console.log(`Done: ${schoolGeojson.features.length} school objects saved in '${CONFIG.dataSchools}'.`);
 
+    // first round only with osm data
+    await copyFile(CONFIG.dataOSMGrounds, CONFIG.dataGrounds);
+    await copyFile(CONFIG.dataOSMBuildings, CONFIG.dataBuildings);
+    await runScript(CONFIG.scriptSchoolCards, '');
+    await copyFile(CONFIG.dataFinaleSchoolCards, CONFIG.dataFinaleSOSMchoolCards);
+
+    // second round with municipality data
     await copyFile(CONFIG.dataMunicipalityGrounds, CONFIG.dataGrounds);
     await copyFile(CONFIG.dataMunicipalityBuildings, CONFIG.dataBuildings);
-
     await runScript(CONFIG.scriptSchoolCards, '');
 }
 
