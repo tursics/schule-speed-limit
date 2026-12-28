@@ -48,6 +48,7 @@ async function downloadOverpassData() {
         const features = data.elements.map((element, i) => {
             const district = element.tags?.['addr:suburb'] || element.tags['addr:city'] || municipality;
             const street = (element.tags?.['addr:street'] || '') + ' ' + (element.tags?.['addr:housenumber'] || '');
+            const levels = element.tags?.['building:levels'] || '';
             const title = element.tags?.name || '';
             const city = element.tags?.['addr:city'] || '';
             const ref = element.tags?.['ref'] || '';
@@ -68,7 +69,7 @@ async function downloadOverpassData() {
 
                 return {
                     type: 'Feature',
-                    properties: { title, ref, id, street, zip, city, district, center: [centerLon, centerLat] },
+                    properties: { title, ref, id, street, zip, city, district, levels, center: [centerLon, centerLat] },
                     geometry: {
                         type: 'Polygon',
                         coordinates: [polyCoords]

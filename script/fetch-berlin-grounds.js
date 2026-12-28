@@ -13,13 +13,15 @@ const OUTPUT_FILE = path.join(OUTPUT_DIR, 'berlin-alkis-grounds.geojson');
 
 async function downloadWFSData(baseUrl, typeName) {
     // vermoegensstelle:
-    //   Allgemeinbildende Schulen, Sonderschulen
-    //   Sport
-    //   Gesundheit, Behinderteneinrichtungen, Stiftungen
-    //   Kita, Kita-Eigenbetriebe, Jugend, Jugendpflegestätten, Jugendwohnheime, 'Heime für Kinder und Jugendliche', Schullandheime, 'Einrichtungen d. soz. Wohnhilfe', Bibliotheken, Musikschulen, Volkshochschulen, Seniorenwohnhäuser, Seniorenfreizeitstätten, Seniorenheime, 'Bildung, Schule, Kultur'
-    //   Gartenbau/Grünflächen, Gärtnereien/Baumschulen, Tiefbau, Krematorien, Friedhöfe
-    //   Wirtschaft, Finanzen, Personal und Verwaltung, Bezirksamt, 'Kunst- und Kulturamt', Soziales
-    //   Gewässer
+    //   Allgemeinbildende Schulen, Behinderteneinrichtungen, Bezirksamt,
+    //   Bibliotheken, 'Bildung, Schule, Kultur', 'Einrichtungen d. soz. 
+    //   Wohnhilfe', Finanzen, Friedhöfe, Gartenbau/Grünflächen, 
+    //   Gärtnereien/Baumschulen, Gesundheit, Gewässer, 'Heime für Kinder und 
+    //   Jugendliche', Jugend, Jugendpflegestätten, Jugendwohnheime, Kita, 
+    //   Kita-Eigenbetriebe, Krematorien, 'Kunst- und Kulturamt', Musikschulen,
+    //   Personal und Verwaltung, Schullandheime, Seniorenfreizeitstätten, 
+    //   Seniorenheime, Seniorenwohnhäuser, Sonderschulen, Soziales, Sport,
+    //   Stiftungen, Tiefbau, Volkshochschulen, Wirtschaft
     console.log(`Download ${typeName} data...`);
 
     const srsName = 'EPSG:4326';
