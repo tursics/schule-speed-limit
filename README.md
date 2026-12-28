@@ -74,21 +74,27 @@ Edit: Im November wurden die Scripte für die Datenabfrage angepasst. Es werden 
 
 ### Schulgebäude
 
+Ausgehend von den Punktdaten der Schulen wurden alle Schulgebäude in einem 200x200 Meter Quadranten abgerufen. Das ist etwas unsauber, aber führte fast bei jeder Schule zu Ergebnissen. Die meisten Schulen enthielten Gebäudeumringe, einige nur Punktkoordinaten. Einige Schulen wurden in den Gebäudedaten nicht gefunden und werden in der Auswertung als Pin angezeigt.
+
 |             | Berlin | OSM   |
 | :---:       | :---:  | :---: |
-| Datenquelle | [ALKIS-Gebäude](https://daten.berlin.de/datensaetze/alkis-berlin-gebaude-wfs-728b368a) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
+| Datenquelle | [ALKIS Berlin Gebäude](https://daten.berlin.de/datensaetze/alkis-berlin-gebaude-wfs-728b368a) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
 | Lizenz      | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
 | Pro         | Offizielle Schulgebäude. | Bei Neubauten oftmals schneller. Als Backup sinnvoll. |
 | Kontra      | Eine genaue Zuordnung zu einer Schule ist nicht möglich, da nur die Namen der Schulen benutzt werden, diese aber nicht immer in den Metadaten enthalten sind. | Der Vergleich zeigt, dass die Umrisse weniger genau sind und einige Schulgebäude fehlen. |
-| Benutzt     | :white_check_mark: | :x: |
-
-Ausgehend von den Punktdaten der Schulen wurden alle Schulgebäude in einem 200x200 Meter Quadranten abgerufen. Das ist etwas unsauber, aber führte fast bei jeder Schule zu Ergebnissen. Die meisten Schulen enthielten Gebäudeumringe, einige nur Punktkoordinaten. Einige Schulen wurden in den Gebäudedaten nicht gefunden und werden in der Auswertung als Ping angezeigt.
+| Benutzt     | :white_check_mark: | :x: (nur im Debug-Modus) |
 
 ### Schulgelände
 
-Nach dem eben beschriebenen Verfahren wurden die Schulgelände von OSM abgefragt. Punkte werden ignoriert und nur Flächen in die Datenbasis übernommen. Die Flächen sind teilweise unsauber gestaltet. So können zu einer Schule das Schulgelände aus mehreren Polygonen bestehen. Es gibt aber auch Doppel-Schulstandorte mit sich berührenden Polygonen - diese sehen vergleichbar aus. Somit können auch nur alle Schulgelände-Polygone im 200x200 Meter Quadrant angezeigt werden.
+Nach dem oben beschriebenen Verfahren wurden die Schulgelände abgefragt. Punkte werden ignoriert und nur Flächen in die Datenbasis übernommen. Somit können auch nur alle Schulgelände-Polygone im 200x200 Meter Quadrant angezeigt werden.
 
-https://daten.berlin.de/datensaetze/berliner-landesgrundvermogen-wfs-4e4aeecf
+|             | Berlin | OSM   |
+| :---:       | :---:  | :---: |
+| Datenquelle | [Berliner Landesgrundvermögen](https://daten.berlin.de/datensaetze/berliner-landesgrundvermogen-wfs-4e4aeecf) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
+| Lizenz      | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
+| Pro         | Offizielle Schulflächen. Enthällt auch Flächen, die nicht als Schule ersichtlich sind (Potentialflächen). | Bei Neubauten oftmals schneller. Als Backup sinnvoll. |
+| Kontra      | Mehrfach-Schulstandorte sind nicht getrennt (Grundschule und Gymnasium können z.B. nicht getrennt erkannt werden). | Die Flächen sind teilweise unsauber gestaltet. Filialen und private Schulen sind seltener erfasst worden. |
+| Benutzt     | :white_check_mark: | :x: (nur im Debug-Modus) |
 
 ### Straßennetz
 
