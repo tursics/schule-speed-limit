@@ -472,6 +472,7 @@ body {
 .panel.schoolcard .score {
     align-items: center;
     display: flex;
+    margin-top: -.25em;
     padding: 0 .75em;
     width: 100%;
 }
@@ -724,7 +725,7 @@ body {
     display: flex;
     gap: 1.5em;
     justify-content: space-between;
-    margin: -2em 0 1em 0;
+    margin: -2em 0 .75em 0;
     padding: 0 1.25em;
     width: 100%;
     z-index: 1;
@@ -754,6 +755,19 @@ body {
 .panel.schoolcard .controls button svg {
     height: 2em;
     width: 2em;
+}
+
+/*                        */
+/* School Card Copyright */
+/*                      */
+
+.panel .copyright {
+    color: var(--icon-color);
+    font-size: .7em;
+    letter-spacing: .075em;
+    line-height: 1em;
+    margin-top: -2.2em;
+    text-align: center;
 }
 
 /*                       */
@@ -1112,7 +1126,8 @@ body {
     white-space: nowrap;
 }
 
-.control .body a {
+.control .body a,
+.panel .copyright a {
     color: var(--panel-border-60);
     text-decoration: underline;
     text-decoration-color: var(--panel-border-60);

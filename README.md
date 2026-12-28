@@ -74,9 +74,13 @@ Edit: Im November wurden die Scripte für die Datenabfrage angepasst. Es werden 
 
 ### Schulgebäude
 
-Die offiziellen Schulgebäude werden über die [ALKIS-Gebäude](https://daten.berlin.de/datensaetze/alkis-berlin-gebaude-wfs-728b368a) bezogen. Eine genaue Zuordnung zu einer Schule ist nicht möglich, da nur die Namen der Schulen benutzt werden, diese aber nicht immer in den Metadaten enthalten sind.
-
-Die Daten der Schulgebäude werden ebenfalls aus der **OSM** bezogen. Der Vergleich zeigt, dass die Umrisse weniger genau sind und einige Schulgebäude fehlen. Daher werden diese Daten nicht weiter benutzt.
+|             | Berlin | OSM   |
+| :---:       | :---:  | :---: |
+| Datenquelle | [ALKIS-Gebäude](https://daten.berlin.de/datensaetze/alkis-berlin-gebaude-wfs-728b368a) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
+| Lizenz      | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
+| Pro         | Offizielle Schulgebäude. | Bei Neubauten oftmals schneller. Als Backup sinnvoll. |
+| Kontra      | Eine genaue Zuordnung zu einer Schule ist nicht möglich, da nur die Namen der Schulen benutzt werden, diese aber nicht immer in den Metadaten enthalten sind. | Der Vergleich zeigt, dass die Umrisse weniger genau sind und einige Schulgebäude fehlen. |
+| Benutzt     | :white_check_mark: | :x: |
 
 Ausgehend von den Punktdaten der Schulen wurden alle Schulgebäude in einem 200x200 Meter Quadranten abgerufen. Das ist etwas unsauber, aber führte fast bei jeder Schule zu Ergebnissen. Die meisten Schulen enthielten Gebäudeumringe, einige nur Punktkoordinaten. Einige Schulen wurden in den Gebäudedaten nicht gefunden und werden in der Auswertung als Ping angezeigt.
 
