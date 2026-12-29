@@ -15,6 +15,7 @@ const CONFIG = {
     scriptOSMGrounds: path.resolve('./script/fetch-osm-grounds.js'),
     scriptMunicipalityBuildings: path.resolve('./script/fetch-berlin-buildings.js'),
     scriptOSMBuildings: path.resolve('./script/fetch-osm-buildings.js'),
+    scriptMunicipalityStreets: path.resolve('./script/fetch-berlin-streets.js'),
     scriptOSMSpeedLimits: path.resolve('./script/fetch-osm-speedlimits.js'),
     scriptSchoolCards: path.resolve('./script/generate-schoolcards.js'),
 
@@ -25,9 +26,11 @@ const CONFIG = {
     dataOSMGrounds: path.resolve('./data/berlin/berlin-osm-grounds.geojson'),
     dataGrounds: path.resolve('./data/berlin/berlin-grounds.geojson'),
     dataMunicipalityBuildings: path.resolve('./data/berlin/berlin-alkis-buildings.geojson'),
-    dataBuildings: path.resolve('./data/berlin/berlin-buildings.geojson'),
     dataOSMBuildings: path.resolve('./data/berlin/berlin-osm-buildings.geojson'),
+    dataBuildings: path.resolve('./data/berlin/berlin-buildings.geojson'),
+    dataMunicipalityStreets: path.resolve('./data/berlin/berlin-alkis-streets.geojson'),
     dataOSMSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
+    dataSpeedLimits: path.resolve('./data/berlin/berlin-speedlimits.geojson'),
     dataFinaleSchoolCards: path.resolve('./dist/data.json.gz'),
     dataFinaleSOSMchoolCards: path.resolve('./dist/data-osm.json.gz'),
 };
@@ -202,6 +205,7 @@ async function main() {
     await runScript(CONFIG.scriptOSMGrounds, CONFIG.dataOSMGrounds);
     await runScript(CONFIG.scriptMunicipalityBuildings, CONFIG.dataMunicipalityBuildings);
     await runScript(CONFIG.scriptOSMBuildings, CONFIG.dataOSMBuildings);
+    await runScript(CONFIG.scriptMunicipalityStreets, CONFIG.dataMunicipalityStreets);
     await runScript(CONFIG.scriptOSMSpeedLimits, CONFIG.dataOSMSpeedLimits);
 
     const [schoolGeoData, schoolScrapeData] = await Promise.all([
@@ -221,12 +225,14 @@ async function main() {
     // first round only with osm data
     await copyFile(CONFIG.dataOSMGrounds, CONFIG.dataGrounds);
     await copyFile(CONFIG.dataOSMBuildings, CONFIG.dataBuildings);
+    await copyFile(CONFIG.dataOSMSpeedLimits, CONFIG.dataSpeedLimits);
     await runScript(CONFIG.scriptSchoolCards, '');
     await copyFile(CONFIG.dataFinaleSchoolCards, CONFIG.dataFinaleSOSMchoolCards);
 
     // second round with municipality data
     await copyFile(CONFIG.dataMunicipalityGrounds, CONFIG.dataGrounds);
     await copyFile(CONFIG.dataMunicipalityBuildings, CONFIG.dataBuildings);
+    await copyFile(CONFIG.dataMunicipalityStreets, CONFIG.dataSpeedLimits);
     await runScript(CONFIG.scriptSchoolCards, '');
 }
 

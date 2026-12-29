@@ -7,7 +7,7 @@ const CONFIG = {
     dataSchools: path.resolve('./data/berlin/berlin-schools.geojson'),
     dataGrounds: path.resolve('./data/berlin/berlin-grounds.geojson'),
     dataBuildings: path.resolve('./data/berlin/berlin-buildings.geojson'),
-    dataSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
+    dataSpeedLimits: path.resolve('./data/berlin/berlin-speedlimits.geojson'),
 
     finalSchoolCards: path.resolve('./data/berlin/berlin-school-cards.json'),
     compressedSchoolCards: path.resolve('./dist/data.json.gz'),
