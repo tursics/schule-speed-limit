@@ -40,37 +40,19 @@ Dieses Projekt kombiniert offene Geodaten Berlins mit der OpenStreetMap-Communit
 
 ### Liste aller Schulen in Berlin
 
-* Liste auf der Webseite der Senatsverwaltung für Bildung, Jugend und Familie: [Schul­verzeichnis](https://www.bildung.berlin.de/Schulverzeichnis/)
-  * Schuljahr 2026/27
-  * Bezirk (Mitte, Friedrichshain-Kreuzberg, ...)
-  * Schulart (Grundschule, Berufsschule, ...)
-  * Titel
-  * Schul-Nummer
-  * Adresse
-* Liste auf dem Geoportal bzw. Open Data Portal [Schulen - WFS](https://daten.berlin.de/datensaetze/schulen-wfs-ebc64e18)
-  * Schuljahr 2026/27
-  * Bezirk (Mitte, Friedrichshain-Kreuzberg, ...)
-  * Schulart (Grundschule, Berufsschule, ...)
-  * Titel
-  * Schul-Nummer
-  * Adresse
-  * Geoposition als Punkt
-* Liste auf Open Street Map welche mittels der Overpass API abgerufen werden kann. `building=school`
-  * Bezirk (Mitte, Friedrichshain-Kreuzberg, ...)
-  * teilweise Titel
-  * selten Schul-Nummer
-  * Adresse
-  * Geoposition als Punkt oder Gebäude-Umriss
+Das Projekt startete am 11. August 2026 und der erste Schultag war der 24. August. Die Daten aus **Schulen** (Geodaten) wurden allerdings erst am 23. September aktualisert. Das war viel zu spät (das Schuljahr beginnt offiziell immer am 1. August). Das **Schulverzeichnis** enthält annähernd die gleiche Datentiefe, hatte zum Projektstart das aktuelle Schuljahr bereits online.
 
-Die Daten auf **Open Street Map** können nicht zuverlässig einer Schule zugeordet werden. Auch ist nicht sichergestellt, dass alle Schulen enthalten sind.
+Was keine der drei Datenquellen kannte waren **Filialen**. OSM hat einige verzeichnet, diese kann man aber nicht zuverlässig Schulen zuordnen.
 
-Die sinnvollste Datenquelle scheint der **Geodatensatz von Berlin** zu sein. Er ist sowohl als Open Data verfügbar und enthält alle notwendigen Informationen zu jeder Schule. Das Projekt startete am 11. August 2026 und der erste Schultag war der 24. August. Die Daten wurden allerdings erst am 23. September aktualisert. Das war viel zu spät für eine zuverlässige Datenquelle.
+|             | Berlin | Berlin | OSM   |
+| :---:       | :---:  | :---:  | :---: |
+| Datenquelle | Scrapen der Webseite [Schul­verzeichnis](https://www.bildung.berlin.de/Schulverzeichnis/) | [Schulen](https://daten.berlin.de/datensaetze/schulen-wfs-ebc64e18) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
+| Lizenz      | Senatsverwaltung für Bildung, Jugend und Familie | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
+| Pro         | Daten sind zum Beginn des Schuljahres verfügbar. Enthällt teilweise sogar Bilder. Aus den Zusatzinformationen können Filialen- und Baustelleninfos extrahiert werden. | Offizielle Quelle mit allen notwendigen Informationen. | Einfache Abfrage von Schulstandorten. |
+| Kontra      | Als Geo-Position steht nur die Adresse zur Verfügung. Filialen werden nicht ausgewiesen. Daten müssen gescrapt werden da kein Export existert. | Die Daten sind erst im Verlauf des Schuljahres verfügbar. Daten sehen deckungsgleich zum Schulverzeichnis aus, enthalten aber weniger Attribute. Filialen werden nicht ausgewiesen. | Enthält keine Schulnummern und somit nicht mit weiteren Daten verschneidbar. Vollständigkeit nicht sichergestellt. Filialen können nicht zuverlässig zugeordnet werden. |
+| Benutzt     | :white_check_mark: (nur ergänzend) | :white_check_mark: | :x: (nur im Debug-Modus) |
 
-Das **Schulverzeichnis** enthält annähernd die gleiche Datentiefe, hatte zum Projektstart das aktuelle Schuljahr bereits online (das Schuljahr beginnt offiziell immer am 1. August). Das Schulverzeichnis kann keine Daten exportieren und es fehlen Geodaten. Jede Detailseite einer Schule enthält einen Link zu einer Kartenansicht, von der man die Geoposition als Punkt ableiten kann. Leider wurde mein Script nach wenigen automatisierten Abrufen geblockt. Der händische Abruf der über 400 Adressen hat sich über mehrere Tage verteilt - wobei die Karte nach einer Zeit keine Geodaten mehr geliefert hatte und Google Maps zum geokodieren verwendet wurde.
-
-Was keine der drei Datenquell kannte waren **Filialen**. OSM hat einige verzeichnet, diese kann man aber nicht zuverlässig Schulen zuordnen.
-
-Edit: Im November wurden die Scripte für die Datenabfrage angepasst. Es werden erst alle Grundschulen aus den **Geodaten** genommen. Diese Schuldaten werden um **Bild-Link** und **Hinweistexte** aus dem **Schulverzeichnis** ergänzt. Auch können die privaten Grundschulen und Schulen mit Grundschulanteilen (Gemeinschaftsschulen, eingige Gymnasien) im Schulverzeichnis besser erkannt werden.
+Es werden erst alle Grundschulen aus **Schulen** ermittel. Diese Schuldaten werden um **Bild-Link** und **Hinweistexte** aus dem **Schulverzeichnis** ergänzt. Private Grundschulen und Schulen mit Grundschulanteilen (Gemeinschaftsschulen, eingige Gymnasien) können im **Schulverzeichnis** besser erkannt werden.
 
 ### Schulgebäude
 
@@ -173,6 +155,6 @@ Na klar wurde hier mit KI gearbeitet. Das Standardmodell von Google, Gemini wurd
 
 ## Lizenzen
 
-Der Quelltext der Webseite steht unter MIT-Lizenz. Die Bilder der Schulen stammen aus dem Schulverzeichnis von Berlin. Die Daten von Berlin und der OSM sind Open Data. Entsprechende Lizenzen sind in der Visualisierung ersichtlich (OSM möchte die Angabe in der Nähe ihrer Anzeige).
+Der Quelltext der Webseite steht unter MIT-Lizenz. Die Bilder der Schulen stammen aus dem Schulverzeichnis von Berlin. Die Daten von Berlin und der OSM sind Open Data. Entsprechende Lizenzen sind weiter oben angegeben. OSM verlangt eine CC-BY-SA-Lizenz bei Weiterverwendung - also stehen die Inhalte der Webseite unter CC-BY-SA.
 
 Typische Lizenzen für die Anzeige von Karten werden nicht benötigt, da die Karte ohne weitere Bibliotheken angezeigt wird.
