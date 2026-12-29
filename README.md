@@ -46,11 +46,11 @@ Was keine der drei Datenquellen kannte waren **Filialen**. OSM hat einige verzei
 
 |             | Berlin | Berlin | OSM   |
 | :---:       | :---:  | :---:  | :---: |
-| Datenquelle | Scrapen der Webseite [Schul­verzeichnis](https://www.bildung.berlin.de/Schulverzeichnis/) | [Schulen](https://daten.berlin.de/datensaetze/schulen-wfs-ebc64e18) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
+| Datenquelle | [Schul­verzeichnis](https://www.bildung.berlin.de/Schulverzeichnis/) | [Schulen](https://daten.berlin.de/datensaetze/schulen-wfs-ebc64e18) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
 | Lizenz      | Senatsverwaltung für Bildung, Jugend und Familie | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
 | Pro         | Daten sind zum Beginn des Schuljahres verfügbar. Enthällt teilweise sogar Bilder. Aus den Zusatzinformationen können Filialen- und Baustelleninfos extrahiert werden. | Offizielle Quelle mit allen notwendigen Informationen. | Einfache Abfrage von Schulstandorten. |
 | Kontra      | Als Geo-Position steht nur die Adresse zur Verfügung. Filialen werden nicht ausgewiesen. Daten müssen gescrapt werden da kein Export existert. | Die Daten sind erst im Verlauf des Schuljahres verfügbar. Daten sehen deckungsgleich zum Schulverzeichnis aus, enthalten aber weniger Attribute. Filialen werden nicht ausgewiesen. | Enthält keine Schulnummern und somit nicht mit weiteren Daten verschneidbar. Vollständigkeit nicht sichergestellt. Filialen können nicht zuverlässig zugeordnet werden. |
-| Benutzt     | :white_check_mark: (nur ergänzend) | :white_check_mark: | :x: (nur im Debug-Modus) |
+| Benutzt     | :white_check_mark: (nur ergänzend) | :white_check_mark: | :x: |
 
 Es werden erst alle Grundschulen aus **Schulen** ermittel. Diese Schuldaten werden um **Bild-Link** und **Hinweistexte** aus dem **Schulverzeichnis** ergänzt. Private Grundschulen und Schulen mit Grundschulanteilen (Gemeinschaftsschulen, eingige Gymnasien) können im **Schulverzeichnis** besser erkannt werden.
 
