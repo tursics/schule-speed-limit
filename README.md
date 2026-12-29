@@ -80,19 +80,29 @@ Nach dem oben beschriebenen Verfahren wurden die Schulgelände abgefragt. Punkte
 
 ### Straßennetz
 
-Das Straßennetz für ganz Berlin wurde von der **OSM** herunter geladen und anschließend für jeden Schulpunkt im 200x200 Meter Quadrant beschnitten. Zur Typisierung von Straßen gibt es im OSM-Wiki eine eigene Seite. Besonders bei "kleinen" Straßen gibt es unterschiedliche Arten diese auszuzeichnen. Wege, Einfahrten, Parkplätze, Pfade sehen für mich kaum unterscheidbar aus. Vermutlich gibt es hier Probleme bei der korrekten Interpretation.
+Das Straßennetz für ganz Berlin wurde herunter geladen und anschließend für jeden Schulpunkt im 200x200 Meter Quadrant beschnitten. Zur Typisierung von Straßen aus der *OSM** gibt es im OSM-Wiki eine eigene Seite. Besonders bei "kleinen" Straßen gibt es unterschiedliche Arten diese auszuzeichnen. Wege, Einfahrten, Parkplätze, Pfade sehen für mich kaum unterscheidbar aus. Vermutlich gibt es hier Probleme bei der korrekten Interpretation.
 
-Das von **Berlin** [Detailnetz Berlin](https://gdi.berlin.de/geonetwork/srv/ger/catalog.search#/metadata/cf374cd3-d0b8-3e6a-92c3-75e18dd595a1) enthält alle Straßen von Berlin. Einfahrten, Parkplätze und Pfade sind nicht enthalten. Diese Datenquelle wird aber nicht verwendet weil sie mit den Tempobeschränkungen aus Berlin nicht kombinierbar sind, siehe nächster Abschnitt.
+|             | Berlin | OSM   |
+| :---:       | :---:  | :---: |
+| Datenquelle | [Detailnetz Berlin](https://daten.berlin.de/datensaetze/detailnetz-berlin-wfs-4f2045ef) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
+| Lizenz      | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
+| Pro         | Enthält alle Straßen von Berlin. | Enthält zusätzlich zu den Stra0en auch Einfahrten, Parkplätze und Pfade. |
+| Kontra      | Diese Datenquelle wird nicht verwendet weil sie mit den Tempobeschränkungen aus Berlin nicht kombinierbar ist. | - |
+| Benutzt     | :x: | :white_check_mark: |
 
 ### Tempobeschränkungen
 
 Eine Erklärung zu den [Tempobeschränkungen](https://www.berlin.de/sen/uvk/mobilitaet-und-verkehr/verkehrspolitik/tempobeschraenkungen/) in Berlin sind auf der Seite der Senatsverwaltung für Mobilität. Verkehr, Klimaschutz und Umwelt beschrieben. Es gibt Tempo 30 aus Verkehrssicherheitsgründen, Lärmschutzgründen und Luftreinhaltegründen.
 
-Die Tempobeschränkungen können bei **OSM** über ein zusätzliches Attribut aus dem Straßennetz ausgewertet werden. Sowohl die Geschwindkeit als auch die zeitliche Einschränkungen sind vermerkt.
+Die Karte mit den [Tempolimits](https://gdi.berlin.de/viewer/main/?MAPS={%22center%22:%5B389920,5819697%5D,%22zoom%22:2}&LAYERS=%5B{%22id%22:%22hintergrund_default_grau%22,%22visibility%22:true,%22transparency%22:0},{%22id%22:%22tempolimits:strassenabschnitte%22,%22visibility%22:true,%22transparency%22:0},{%22id%22:%22tempolimits:hoechstgeschwindigkeit%22,%22visibility%22:true,%22transparency%22:0}%5D) aus **Berlin** zeigt für jede Straße zwei Linien an den Straßenseiten an. Somit ist dieser Datensatz nicht mit dem **Detailnetz Berlin** kombiniertbar da dort jede Straße aus einer Linie in der Straßenmitte besteht.
 
-Die Karte mit den [Tempolimits](https://gdi.berlin.de/viewer/main/?MAPS={%22center%22:%5B389920,5819697%5D,%22zoom%22:2}&LAYERS=%5B{%22id%22:%22hintergrund_default_grau%22,%22visibility%22:true,%22transparency%22:0},{%22id%22:%22tempolimits:strassenabschnitte%22,%22visibility%22:true,%22transparency%22:0},{%22id%22:%22tempolimits:hoechstgeschwindigkeit%22,%22visibility%22:true,%22transparency%22:0}%5D) aus **Berlin** zeigt nehmen den Geschwindigkeit und zeitliche Einschränkung zusätzlich den Grund der Einschränkung an. Für jede Straße werden zwei Linien an den Straßenseiten angezeigt. Somit ist dieser Datensatz nicht mit dem Detailnetz kombiniertbar da dort jede Straße aus einer Linie in der Straßenmitte besteht.
-
-Die Daten aus OSM sind bei der Angabe von Geschwindigkeiten teilweise unsauber. Aber auch die Daten zum Tempolimit aus Berlin enthalten Fehler bei Stichproben.
+|             | Berlin | OSM   |
+| :---:       | :---:  | :---: |
+| Datenquelle | [Tempolimits](https://daten.berlin.de/datensaetze/tempolimits-wfs-08198ab7) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
+| Lizenz      | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
+| Pro         | Zusätzlich zu Geschwindkeit und zeitliche Einschränkungen ist auch der Grund der Einschränkung vermerkt. | Die Tempobeschränkungen können über ein zusätzliches Attribut aus dem Straßennetz ausgewertet werden. Geschwindkeit und zeitliche Einschränkungen sind vermerkt. |
+| Kontra      | Daten zum Tempolimit enthalten Fehler bei Stichproben. | Die Daten sind bei der Angabe von Geschwindigkeiten teilweise unsauber. |
+| Benutzt     | :x: | :white_check_mark: |
 
 ## Lokale Entwicklung
 
