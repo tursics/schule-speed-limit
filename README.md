@@ -120,25 +120,30 @@ npx serve .
 
 ### Daten herunterladen
 
-Ich habe ein paar Skripte vorbereitet. Einfach in einer Bash folgende Befehle eingeben:
+Ich habe ein paar Skripte vorbereitet. Einfach in einer Bash folgenden Befehl eingeben:
 
 ```
 node script/berlin.js
-# calls node script/fetch-berlin-schools-geo.js
-# calls node script/fetch-berlin-schools-scrape.js
-# calls node script/fetch-berlin-grounds.js
-# calls node script/fetch-osm-grounds.js
-# calls node script/fetch-berlin-buildings.js
-# calls node script/fetch-osm-buildings.js
-# calls node script/fetch-osm-speedlimits.js
-# calls node script/generate-schoolcards.js
+```
+
+Dabei werden folgende Scripts ausgeführt:
+
+```
+node script/fetch-berlin-schools-geo.js
+node script/fetch-berlin-schools-scrape.js
+node script/fetch-berlin-grounds.js
+node script/fetch-osm-grounds.js
+node script/fetch-berlin-buildings.js
+node script/fetch-osm-buildings.js
+node script/fetch-osm-speedlimits.js
+node script/generate-schoolcards.js
 ```
 
 Die Daten werden im Ordner `data` abgelegt. Jede Datenquelle wird in ein GeoJSON umgewandelt. Um eine schnelle Vorschau der .geojson-Dateien zu bekommen kann man den Online-Dienst [geojson.io](https://geojson.io/) nutzen, für Vergleiche [geosuite.app](https://geosuite.app/). So soll sichergestellt werden, dass dieses Projekt auch außerhalb von Berlin funktionieren kann.
 
 ### Eigene Karten für andere Städte erstellen
 
-Aktuell sind bei den OSM-Abfragen "Berlin" fest verankert. ToDo für mich: das ändern.
+Aktuell sind bei den OSM-Abfragen "Berlin" fest verankert. Bei den Berliner Daten werden häufig ALKIS-Daten benutzt, welche auch in anderen Städten vorhanden sein sollten. Es ist also noch nicht vorbereitet aber abgedacht, in anderen Städten laufen lassen zu können.
 
 ## Was fehlt noch?
 
@@ -152,7 +157,7 @@ Der Algorithmus bewertet das Verhältnis von verkehrsberuhigten Straßen (≤ 30
 
 ## Einsatz von KI
 
-Na klar wurde hier mit KI gearbeitet. Das Standardmodell von Google, Gemini wurde verwendet. Ich wollte "alle meine Erkenntnisse zu jeder Schule optisch sehr gut zusammenfassen. Also Schule, Typ, Karte, Straßensituation, Kennzahlen. All sowas. Nicht langweilig. Modern. Wie wäre es mit einer gekippten 3D-Karte mit dem Schulgebäude oder Schulhof als exonierte (erhobene) Fläche".
+Na klar wurde hier mit KI gearbeitet. Das Standardmodell von Google, Gemini wurde verwendet. Ich wollte "alle meine Erkenntnisse zu jeder Schule optisch sehr gut zusammenfassen. Also Schule, Typ, Karte, Straßensituation, Kennzahlen. Alles sowas. Nicht langweilig. Modern. Wie wäre es mit einer gekippten 3D-Karte mit dem Schulgebäude oder Schulhof als exonierte (erhobene) Fläche".
 
 | Bild | Beschreibung |
 | :---: | :--- |
