@@ -87,22 +87,22 @@ Das Straßennetz für ganz Berlin wurde herunter geladen und anschließend für 
 | Datenquelle | [Detailnetz Berlin](https://daten.berlin.de/datensaetze/detailnetz-berlin-wfs-4f2045ef) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
 | Lizenz      | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
 | Pro         | Enthält alle Straßen von Berlin. | Enthält zusätzlich zu den Stra0en auch Einfahrten, Parkplätze und Pfade. |
-| Kontra      | Diese Datenquelle wird nicht verwendet weil sie mit den Tempobeschränkungen aus Berlin nicht kombinierbar ist. | - |
-| Benutzt     | :x: | :white_check_mark: |
+| Kontra      | Abzweigungen vor Kreuzungen und zu Autobahnen sind schlecht modelliert. | - |
+| Benutzt     | :white_check_mark: | :x: |
 
 ### Tempobeschränkungen
 
 Eine Erklärung zu den [Tempobeschränkungen](https://www.berlin.de/sen/uvk/mobilitaet-und-verkehr/verkehrspolitik/tempobeschraenkungen/) in Berlin sind auf der Seite der Senatsverwaltung für Mobilität. Verkehr, Klimaschutz und Umwelt beschrieben. Es gibt Tempo 30 aus Verkehrssicherheitsgründen, Lärmschutzgründen und Luftreinhaltegründen.
 
-Die Karte mit den [Tempolimits](https://gdi.berlin.de/viewer/main/?MAPS={%22center%22:%5B389920,5819697%5D,%22zoom%22:2}&LAYERS=%5B{%22id%22:%22hintergrund_default_grau%22,%22visibility%22:true,%22transparency%22:0},{%22id%22:%22tempolimits:strassenabschnitte%22,%22visibility%22:true,%22transparency%22:0},{%22id%22:%22tempolimits:hoechstgeschwindigkeit%22,%22visibility%22:true,%22transparency%22:0}%5D) aus **Berlin** zeigt für jede Straße zwei Linien an den Straßenseiten an. Somit ist dieser Datensatz nicht mit dem **Detailnetz Berlin** kombiniertbar da dort jede Straße aus einer Linie in der Straßenmitte besteht.
+Die Karte mit den [Tempolimits](https://gdi.berlin.de/viewer/main/?MAPS={%22center%22:%5B389920,5819697%5D,%22zoom%22:2}&LAYERS=%5B{%22id%22:%22hintergrund_default_grau%22,%22visibility%22:true,%22transparency%22:0},{%22id%22:%22tempolimits:strassenabschnitte%22,%22visibility%22:true,%22transparency%22:0},{%22id%22:%22tempolimits:hoechstgeschwindigkeit%22,%22visibility%22:true,%22transparency%22:0}%5D) aus **Berlin** zeigt für jede Straße zwei Linien an den Straßenseiten an, der Datensatz zum **Detailnetz Berlin** nur eine Linie in der Straßenmitte. Beide Datensätze verwenden gleiche IDs um die Daten kombinieren zu können, da aber die Straßenabschnitte unterschiedlich lang sind, konnte die Zuordnung der Tempolimits bei 30+ Straßen nicht korrekt erfolgen.
 
 |             | Berlin | OSM   |
 | :---:       | :---:  | :---: |
 | Datenquelle | [Tempolimits](https://daten.berlin.de/datensaetze/tempolimits-wfs-08198ab7) | [Overpass-Server](https://overpass-api.de/query_form.html) des FOSSGIS e.V. |
 | Lizenz      | [dl-zero-de/2.0](https://www.govdata.de/dl-de/zero-2-0) | [OSM](https://www.openstreetmap.org/copyright)-Mitwirkende |
 | Pro         | Zusätzlich zu Geschwindkeit und zeitliche Einschränkungen ist auch der Grund der Einschränkung vermerkt. | Die Tempobeschränkungen können über ein zusätzliches Attribut aus dem Straßennetz ausgewertet werden. Geschwindkeit und zeitliche Einschränkungen sind vermerkt. |
-| Kontra      | Daten zum Tempolimit enthalten Fehler bei Stichproben. | Die Daten sind bei der Angabe von Geschwindigkeiten teilweise unsauber. |
-| Benutzt     | :x: | :white_check_mark: |
+| Kontra      | Daten lassen sich nicht fehlerfrei mit dem **Detailnetz** verschneiden. Daten zum Tempolimit enthalten Fehler bei Stichproben. | Die Daten sind bei der Angabe von Geschwindigkeiten teilweise unsauber. |
+| Benutzt     | :white_check_mark: | :x: |
 
 ## Lokale Entwicklung
 
@@ -135,6 +135,8 @@ node script/fetch-berlin-grounds.js
 node script/fetch-osm-grounds.js
 node script/fetch-berlin-buildings.js
 node script/fetch-osm-buildings.js
+node script/fetch-berlin-streets.js
+node script/fetch-berlin-speedlimits.js
 node script/fetch-osm-speedlimits.js
 node script/generate-schoolcards.js
 ```
