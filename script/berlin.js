@@ -16,6 +16,7 @@ const CONFIG = {
     scriptMunicipalityBuildings: path.resolve('./script/fetch-berlin-buildings.js'),
     scriptOSMBuildings: path.resolve('./script/fetch-osm-buildings.js'),
     scriptMunicipalityStreets: path.resolve('./script/fetch-berlin-streets.js'),
+    scriptMunicipalitySpeedLimits: path.resolve('./script/fetch-berlin-speedlimits.js'),
     scriptOSMSpeedLimits: path.resolve('./script/fetch-osm-speedlimits.js'),
     scriptSchoolCards: path.resolve('./script/generate-schoolcards.js'),
 
@@ -29,6 +30,7 @@ const CONFIG = {
     dataOSMBuildings: path.resolve('./data/berlin/berlin-osm-buildings.geojson'),
     dataBuildings: path.resolve('./data/berlin/berlin-buildings.geojson'),
     dataMunicipalityStreets: path.resolve('./data/berlin/berlin-alkis-streets.geojson'),
+    dataMunicipalitySpeedLimits: path.resolve('./data/berlin/berlin-alkis-speedlimits.geojson'),
     dataOSMSpeedLimits: path.resolve('./data/berlin/berlin-osm-speedlimits.geojson'),
     dataSpeedLimits: path.resolve('./data/berlin/berlin-speedlimits.geojson'),
     dataFinaleSchoolCards: path.resolve('./dist/data.json.gz'),
@@ -187,6 +189,73 @@ function mergeDatasets(primaryData, additionalData) {
     return schools.filter((s) => s);
 }
 
+function mergeSpeedLimits(streetData, speedLimitData) {
+    const streets = streetData.features;
+    const speedLimits = speedLimitData.features;
+
+    for (let feature of streets) {
+        const limits = speedLimits.filter((feat) => feat.properties.id === feature.properties.id);
+
+        if (limits.length > 0) {
+            feature.properties.maxspeed = limits[0].properties.maxspeed;
+            feature.properties.conditional = limits[0].properties.conditional;
+
+            for (var l = 1; l < limits.length; ++l) {
+                const limit = limits[l];
+
+                if (feature.properties.maxspeed !== limit.properties.maxspeed) {
+                    console.warn(`"${feature.properties.title}" with maxspeed of ${feature.properties.maxspeed} and ${limit.properties.maxspeed}`);
+                    if (feature.properties.maxspeed < limit.properties.maxspeed) {
+                        feature.properties.maxspeed = limit.properties.maxspeed;
+                        feature.properties.conditional = limit.properties.conditional;
+                    }
+                } else if ((feature.properties.conditional === null) && (limit.properties.conditional !== null)) {
+                    console.warn(`"${feature.properties.title}" with and without speed limit`);
+                    feature.properties.conditional = limit.properties.conditional;
+                } else if ((feature.properties.conditional !== null) && (limit.properties.conditional === null)) {
+                    console.warn(`"${feature.properties.title}" with and without speed limit`);
+                } else if ((JSON.stringify(feature.properties.conditional) !== JSON.stringify(limit.properties.conditional))) {
+                    console.warn(`"${feature.properties.title}" with two different speed limits (${feature.properties.conditional.text} and ${limit.properties.conditional.text})`);
+                }
+            }
+        }
+    }
+
+    return streets;
+}
+
+async function stitchSchools() {
+    const [schoolGeoData, schoolScrapeData] = await Promise.all([
+        readJsonFile(CONFIG.dataMunicipalitySchooolsGeo),
+        readJsonFile(CONFIG.dataMunicipalitySchooolsScrape),
+    ]);
+    const schoolFeatures = mergeDatasets(schoolGeoData, schoolScrapeData);
+    const schoolGeojson = {
+        type: 'FeatureCollection',
+        name: `${CONFIG.municipality}_Schools`,
+        features: schoolFeatures
+    };
+    await fs.mkdir(path.dirname(CONFIG.dataSchools), { recursive: true });
+    await fs.writeFile(CONFIG.dataSchools, JSON.stringify(schoolGeojson, null, 2), 'utf8');
+    console.log(`Done: ${schoolGeojson.features.length} school objects saved in '${CONFIG.dataSchools}'.`);
+}
+
+async function stitchSpeedLimits() {
+    const [streets, speedLimits] = await Promise.all([
+        readJsonFile(CONFIG.dataMunicipalityStreets),
+        readJsonFile(CONFIG.dataMunicipalitySpeedLimits),
+    ]);
+    const speedLimitFeatures = mergeSpeedLimits(streets, speedLimits);
+    const speedLimitsGeojson = {
+        type: 'FeatureCollection',
+        name: `${CONFIG.municipality}_SpeedLimits`,
+        features: speedLimitFeatures
+    };
+    await fs.mkdir(path.dirname(CONFIG.dataSpeedLimits), { recursive: true });
+    await fs.writeFile(CONFIG.dataSpeedLimits, JSON.stringify(speedLimitsGeojson, null, 2), 'utf8');
+    console.log(`Done: ${speedLimitsGeojson.features.length} street objects saved in '${CONFIG.dataSpeedLimits}'.`);
+}
+
 async function copyFile(sourcePath, targetPath) {
     try {
         await fs.copyFile(sourcePath, targetPath);
@@ -206,23 +275,11 @@ async function main() {
     await runScript(CONFIG.scriptMunicipalityBuildings, CONFIG.dataMunicipalityBuildings);
     await runScript(CONFIG.scriptOSMBuildings, CONFIG.dataOSMBuildings);
     await runScript(CONFIG.scriptMunicipalityStreets, CONFIG.dataMunicipalityStreets);
+    await runScript(CONFIG.scriptMunicipalitySpeedLimits, CONFIG.dataMunicipalitySpeedLimits);
     await runScript(CONFIG.scriptOSMSpeedLimits, CONFIG.dataOSMSpeedLimits);
 
-    const [schoolGeoData, schoolScrapeData] = await Promise.all([
-        readJsonFile(CONFIG.dataMunicipalitySchooolsGeo),
-        readJsonFile(CONFIG.dataMunicipalitySchooolsScrape),
-    ]);
-    const schoolFeatures = mergeDatasets(schoolGeoData, schoolScrapeData);
-    const schoolGeojson = {
-        type: 'FeatureCollection',
-        name: `${CONFIG.municipality}_Schools`,
-        features: schoolFeatures
-    };
-    await fs.mkdir(path.dirname(CONFIG.dataSchools), { recursive: true });
-    await fs.writeFile(CONFIG.dataSchools, JSON.stringify(schoolGeojson, null, 2), 'utf8');
-    console.log(`Done: ${schoolGeojson.features.length} school objects saved in '${CONFIG.dataSchools}'.`);
-
     // first round only with osm data
+    await stitchSchools();
     await copyFile(CONFIG.dataOSMGrounds, CONFIG.dataGrounds);
     await copyFile(CONFIG.dataOSMBuildings, CONFIG.dataBuildings);
     await copyFile(CONFIG.dataOSMSpeedLimits, CONFIG.dataSpeedLimits);
@@ -232,7 +289,7 @@ async function main() {
     // second round with municipality data
     await copyFile(CONFIG.dataMunicipalityGrounds, CONFIG.dataGrounds);
     await copyFile(CONFIG.dataMunicipalityBuildings, CONFIG.dataBuildings);
-    await copyFile(CONFIG.dataMunicipalityStreets, CONFIG.dataSpeedLimits);
+    await stitchSpeedLimits();
     await runScript(CONFIG.scriptSchoolCards, '');
 }
 

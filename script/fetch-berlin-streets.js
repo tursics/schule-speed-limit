@@ -58,7 +58,7 @@ async function buildAlkisWfsDataset() {
         process.stdout.write(`Process street ${index + 1} of ${data.features.length}`);
         const bbox = feature.bbox;
         feature.properties = {
-            id: feature.properties.dnez__sdatenid,
+            id: feature.properties.element_nr,
             title: feature.properties.strassenname,
             maxspeed: 50,
             conditional: '',
